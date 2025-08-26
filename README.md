@@ -23,9 +23,13 @@ A simple web app to split expenses in groups, built with Next.js 14, Supabase, a
 
 ## Prerequisites
 
-1. Create a Supabase project
-2. Enable GitHub OAuth in Supabase Auth settings
-3. Enable pg_cron extension in your Supabase project
+1. Create a Supabase project at [https://supabase.com/](https://supabase.com/)
+2. Get your project's URL and API keys from the Supabase dashboard:
+   - Project URL: Settings > API > Project URL
+   - Anonymous Key: Settings > API > Project API Keys > anon public
+   - Service Role Key: Settings > API > Project API Keys > service_role (secret)
+3. Enable GitHub OAuth in Supabase Auth settings
+4. Enable pg_cron extension in your Supabase project
 
 ## Setup
 
@@ -96,6 +100,13 @@ Start the development server:
 ```bash
 npm run dev
 ```
+
+The application will be available at http://localhost:3000
+
+Note: On first run, you'll need to:
+1. Create a Supabase project
+2. Update your `.env.local` file with your Supabase credentials
+3. Run the database migrations
 
 ## Deployment
 
