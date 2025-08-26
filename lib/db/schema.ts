@@ -83,13 +83,13 @@ export const recurringRules = pgTable('recurring_rules', {
 
 // Recurring runs table
 export const recurringRuns = pgTable('recurring_runs', {
-  id: uuid('id').primaryKey().defaultRandom(),
+  id: uuid('id').defaultRandom(),
   ruleId: uuid('rule_id').notNull().references(() => recurringRules.id),
   periodKey: text('period_key').notNull(),
   expenseId: uuid('expense_id').references(() => expenses.id),
   runAt: timestamp('run_at').defaultNow().notNull(),
 }, (table) => ({
-  rulePeriodUnique: primaryKey({ columns: [table.ruleId, table.periodKey] }),
+  pk: primaryKey({ columns: [table.ruleId, table.periodKey] }),
 }))
 
 // Group balances view (will be created as a database view)
