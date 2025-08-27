@@ -16,21 +16,25 @@ docs/
 ## 🎯 Quick Navigation
 
 ### For New Developers
+
 1. **Start with**: [User Flow Diagram](./user-flow-diagram.md) - Understand the complete user journey
 2. **Then read**: [Flow Diagrams Guide](./flow-diagrams.md) - Learn how to use and create diagrams
 3. **Finally**: [Technical Specifications](./technical-specifications/) - Implementation details
 
 ### For Stakeholders
+
 1. **Start with**: [User Flow Diagram](./user-flow-diagram.md) - High-level user journey
 2. **Then**: [Progressive Development Phases](./user-flow-diagram.md#progressive-development-phases) - Implementation roadmap
 
 ### For Designers
+
 1. **Start with**: [User Flow Diagram](./user-flow-diagram.md) - User interactions and flows
 2. **Then**: [Responsive Design Considerations](./user-flow-diagram.md#responsive-design-considerations) - Multi-device support
 
 ## 📊 Key Diagrams Overview
 
 ### 1. Main User Flow Diagram
+
 - **File**: `user-flow-diagram.md`
 - **Format**: Mermaid diagrams in Markdown
 - **Coverage**: Complete user journey from authentication to core features
@@ -41,6 +45,7 @@ docs/
   - Progressive development phases
 
 ### 2. PlantUML Sequence Diagram
+
 - **File**: `mermaid-diagram.puml`
 - **Format**: PlantUML syntax
 - **Focus**: Detailed user interactions and system responses
@@ -50,9 +55,10 @@ docs/
   - Multi-device support considerations
 
 ### 3. Flow Diagrams Collection
+
 - **File**: `flow-diagrams.md`
 - **Purpose**: Usage guide and additional diagram examples
-- **Content**: 
+- **Content**:
   - How to use existing diagrams
   - Best practices for creating new diagrams
   - Troubleshooting common issues
@@ -60,18 +66,21 @@ docs/
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Basic understanding of Next.js and TypeScript
 - Familiarity with Mermaid and/or PlantUML (helpful but not required)
 - Access to the Mame Split codebase
 
 ### Viewing Diagrams
+
 1. **Online**: Use GitHub/GitLab's built-in Mermaid renderer
 2. **Local**: Use VS Code with Mermaid/PlantUML extensions
-3. **Tools**: 
+3. **Tools**:
    - [Mermaid Live Editor](https://mermaid.live/)
    - [PlantUML Online Server](https://www.plantuml.com/plantuml/uml/SyfFKj2rKt3CoKnELR1Io4ZDoSa70000)
 
 ### Creating Custom Diagrams
+
 1. **Choose the right tool**:
    - Use Mermaid for simple flows and charts
    - Use PlantUML for complex UML diagrams
@@ -82,6 +91,7 @@ docs/
 ## 🏗️ Architecture Overview
 
 ### Tech Stack Integration
+
 The documentation shows how all technologies work together:
 
 - **Next.js 15**: Frontend framework with App Router
@@ -94,6 +104,7 @@ The documentation shows how all technologies work together:
 - **Zod**: Schema validation and type inference
 
 ### Data Flow
+
 1. **User Input** → **Form Validation (Zod)** → **State Management (Zustand)**
 2. **State Changes** → **API Routes (Next.js)** → **Supabase Database**
 3. **Database Updates** → **Real-time Subscriptions** → **UI Updates**
@@ -102,21 +113,25 @@ The documentation shows how all technologies work together:
 ## 📈 Development Phases
 
 ### Phase 1: Setup & Authentication
+
 - Next.js 15 + TypeScript setup
 - Tailwind CSS + shadcn/ui integration
 - Supabase Auth implementation
 
 ### Phase 2: Core Features
+
 - UI components and forms
 - State management with Zustand
 - Database configuration with Drizzle ORM
 
 ### Phase 3: Main Implementation
+
 - Dashboard and group management
 - Expense handling and splitting logic
 - Balance calculations
 
 ### Phase 4: Testing & Optimization
+
 - Unit and integration testing
 - Performance optimization
 - UI/UX improvements and accessibility
@@ -124,6 +139,7 @@ The documentation shows how all technologies work together:
 ## 🔧 Implementation Guidelines
 
 ### Code Organization
+
 ```
 src/
 ├── app/                    # Next.js App Router
@@ -135,12 +151,14 @@ src/
 ```
 
 ### Component Patterns
+
 - **Server Components**: For static content and data fetching
 - **Client Components**: For interactive elements and state
 - **Custom Hooks**: For reusable logic
 - **Higher-Order Components**: For cross-cutting concerns
 
 ### State Management
+
 - **Global State**: User authentication, app configuration
 - **Local State**: Form data, UI interactions
 - **Derived State**: Calculated values, filtered data
@@ -148,12 +166,14 @@ src/
 ## 🎨 Design System
 
 ### UI Components
+
 - Built with shadcn/ui for consistency
 - Customizable through Tailwind CSS
 - Accessible by default
 - Responsive design principles
 
 ### Color Scheme
+
 - **Primary**: Blue tones for actions and important elements
 - **Secondary**: Gray tones for backgrounds and borders
 - **Success**: Green for positive feedback
@@ -161,6 +181,7 @@ src/
 - **Warning**: Orange for cautionary messages
 
 ### Typography
+
 - **Headings**: Large, bold for hierarchy
 - **Body**: Regular weight for readability
 - **Small**: Lighter weight for secondary information
@@ -168,11 +189,13 @@ src/
 ## 🌐 Responsive Design
 
 ### Breakpoints
+
 - **Mobile**: < 768px (optimized for touch)
 - **Tablet**: 768px - 1024px (enhanced layouts)
 - **Desktop**: > 1024px (full features)
 
 ### Design Principles
+
 - **Mobile-first**: Build for mobile first, then enhance
 - **Progressive enhancement**: Basic functionality works everywhere
 - **Touch-friendly**: Large tap targets and gesture support
@@ -181,18 +204,21 @@ src/
 ## 🔒 Security Considerations
 
 ### Authentication
+
 - Supabase Auth for secure user management
 - JWT tokens for session management
 - Protected routes for sensitive operations
 - Password best practices enforced
 
 ### Data Security
+
 - Input validation with Zod
 - SQL injection prevention with Drizzle ORM
 - XSS protection through React's built-in protections
 - Secure storage of sensitive data
 
 ### Privacy
+
 - User data isolation between groups
 - Minimal data collection
 - GDPR compliance considerations
@@ -201,12 +227,14 @@ src/
 ## 📱 Mobile Considerations
 
 ### Performance
+
 - Optimized bundle sizes
 - Lazy loading of components
 - Image optimization
 - Caching strategies
 
 ### User Experience
+
 - Swipe gestures for navigation
 - Pull-to-refresh functionality
 - Offline capability with local storage
@@ -215,11 +243,13 @@ src/
 ## 🔄 Integration Points
 
 ### Third-Party Services
+
 - **Supabase**: Authentication and database
 - **Stripe**: Payment processing (future enhancement)
 - **Email Services**: Notifications (future enhancement)
 
 ### APIs
+
 - **RESTful API**: CRUD operations for groups and expenses
 - **Real-time API**: Live updates using Supabase subscriptions
 - **File Upload**: Receipt storage and management
@@ -227,12 +257,14 @@ src/
 ## 📊 Analytics & Monitoring
 
 ### Performance Metrics
+
 - Page load times
 - API response times
 - Error rates
 - User engagement
 
 ### User Behavior
+
 - Feature usage patterns
 - Drop-off points
 - Navigation flows
@@ -241,11 +273,13 @@ src/
 ## 🚀 Deployment
 
 ### Environment Setup
+
 - Development: Local development environment
 - Staging: Pre-production testing
 - Production: Live application
 
 ### CI/CD Pipeline
+
 - Automated testing
 - Code quality checks
 - Security scanning
@@ -254,12 +288,14 @@ src/
 ## 🤝 Contributing
 
 ### Documentation Standards
+
 - Keep diagrams up-to-date with code changes
 - Use consistent formatting and naming conventions
 - Include examples and use cases
 - Maintain version history
 
 ### Code Quality
+
 - Follow TypeScript best practices
 - Write comprehensive tests
 - Document complex logic
@@ -268,11 +304,13 @@ src/
 ## 📞 Support
 
 ### Getting Help
+
 1. **Start with**: Review existing documentation
 2. **Then check**: GitHub issues and discussions
 3. **Finally ask**: Team members or maintainers
 
 ### Reporting Issues
+
 - Use GitHub issue templates
 - Provide reproduction steps
 - Include relevant screenshots or logs
@@ -281,6 +319,7 @@ src/
 ## 📝 Changelog
 
 ### Version 1.0.0
+
 - ✅ Complete user flow documentation
 - ✅ Technical architecture diagrams
 - ✅ Implementation guidelines
@@ -289,6 +328,7 @@ src/
 - ✅ Core database schema and API design
 
 ### Future Enhancements
+
 - 🔄 Interactive diagram previews
 - 🔄 API documentation
 - 🔄 Deployment guides
@@ -296,4 +336,4 @@ src/
 
 ---
 
-*This documentation is a living document and should be updated regularly as the Mame Split application evolves.*
+_This documentation is a living document and should be updated regularly as the Mame Split application evolves._

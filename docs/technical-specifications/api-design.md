@@ -5,18 +5,24 @@ This document outlines the RESTful API design for the Mame Split expense trackin
 ## 📋 API Overview
 
 ### Base URL
+
 - **Development**: `http://localhost:3000/api`
 - **Production**: `https://your-domain.com/api`
 
 ### Authentication
+
 All API endpoints (except auth endpoints) require authentication via Bearer token in the Authorization header:
+
 ```
 Authorization: Bearer <supabase_jwt_token>
 ```
+
 **Note**: Authentication is for session isolation only. Group members don't need to be authenticated users.
 
 ### Response Format
+
 All API responses follow this standard format:
+
 ```json
 {
   "success": true,
@@ -27,6 +33,7 @@ All API responses follow this standard format:
 ```
 
 ### Error Response Format
+
 ```json
 {
   "success": false,
@@ -42,6 +49,7 @@ All API responses follow this standard format:
 ```
 
 ### Core API Principles
+
 - **Essential Endpoints Only**: 10 core endpoints focused on main functionality
 - **User Isolation**: JWT tokens ensure users see only their own data
 - **Non-Authenticated Members**: Group members can be added with name/email only
@@ -50,9 +58,11 @@ All API responses follow this standard format:
 ## 🔐 Authentication Endpoints
 
 ### POST /auth/login
+
 Authenticate user and return JWT token for session isolation.
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -61,6 +71,7 @@ Authenticate user and return JWT token for session isolation.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -78,9 +89,11 @@ Authenticate user and return JWT token for session isolation.
 ```
 
 ### POST /auth/register
+
 Register a new user account for session isolation.
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -90,6 +103,7 @@ Register a new user account for session isolation.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -105,9 +119,11 @@ Register a new user account for session isolation.
 ```
 
 ### POST /auth/logout
+
 Invalidate user session.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -116,9 +132,11 @@ Invalidate user session.
 ```
 
 ### GET /auth/me
+
 Get current authenticated user information.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -136,14 +154,17 @@ Get current authenticated user information.
 ## 👥 Groups API
 
 ### GET /groups
+
 Get all groups for the authenticated user.
 
 **Query Parameters:**
+
 - `page` (optional): Page number (default: 1)
 - `limit` (optional): Items per page (default: 10, max: 50)
 - `search` (optional): Search term for group name
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -157,7 +178,7 @@ Get all groups for the authenticated user.
         "updated_at": "2024-01-15T00:00:00Z",
         "member_count": 4,
         "expense_count": 8,
-        "balance": 320.50
+        "balance": 320.5
       }
     ],
     "pagination": {
@@ -171,9 +192,11 @@ Get all groups for the authenticated user.
 ```
 
 ### POST /groups
+
 Create a new group.
 
 **Request Body:**
+
 ```json
 {
   "name": "Trip to Japan",
@@ -182,6 +205,7 @@ Create a new group.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -199,9 +223,11 @@ Create a new group.
 ```
 
 ### GET /groups/[id]
+
 Get a specific group by ID.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -231,9 +257,11 @@ Get a specific group by ID.
 ```
 
 ### PUT /groups/[id]
+
 Update a group.
 
 **Request Body:**
+
 ```json
 {
   "name": "Updated Group Name",
@@ -242,6 +270,7 @@ Update a group.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -257,9 +286,11 @@ Update a group.
 ```
 
 ### DELETE /groups/[id]
+
 Delete a group.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -268,9 +299,11 @@ Delete a group.
 ```
 
 ### POST /groups/[id]/members
+
 Add a member to a group.
 
 **Request Body:**
+
 ```json
 {
   "email": "newmember@example.com",
@@ -279,6 +312,7 @@ Add a member to a group.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -295,9 +329,11 @@ Add a member to a group.
 ```
 
 ### DELETE /groups/[id]/members/[memberId]
+
 Remove a member from a group.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -308,9 +344,11 @@ Remove a member from a group.
 ## 💰 Expenses API
 
 ### GET /expenses
+
 Get all expenses for a group.
 
 **Query Parameters:**
+
 - `groupId` (required): Filter by group ID
 - `page` (optional): Page number (default: 1)
 - `limit` (optional): Items per page (default: 10, max: 50)
@@ -320,6 +358,7 @@ Get all expenses for a group.
 - `sortOrder` (optional): Sort direction (default: desc)
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -328,7 +367,7 @@ Get all expenses for a group.
       {
         "id": "expense_id",
         "title": "Dinner at Restaurant",
-        "amount": 85.50,
+        "amount": 85.5,
         "currency": "EUR",
         "date": "2024-01-20T19:00:00Z",
         "description": "Team dinner after project completion",
@@ -361,14 +400,16 @@ Get all expenses for a group.
 ```
 
 ### POST /expenses
+
 Create a new expense.
 
 **Request Body:**
+
 ```json
 {
   "groupId": "group_id",
   "title": "Dinner at Restaurant",
-  "amount": 85.50,
+  "amount": 85.5,
   "currency": "EUR",
   "date": "2024-01-20T19:00:00Z",
   "description": "Team dinner after project completion",
@@ -394,6 +435,7 @@ Create a new expense.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -401,7 +443,7 @@ Create a new expense.
     "expense": {
       "id": "expense_id",
       "title": "Dinner at Restaurant",
-      "amount": 85.50,
+      "amount": 85.5,
       "currency": "EUR",
       "date": "2024-01-20T19:00:00Z",
       "description": "Team dinner after project completion",
@@ -431,9 +473,11 @@ Create a new expense.
 ```
 
 ### GET /expenses/[id]
+
 Get a specific expense by ID.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -441,7 +485,7 @@ Get a specific expense by ID.
     "expense": {
       "id": "expense_id",
       "title": "Dinner at Restaurant",
-      "amount": 85.50,
+      "amount": 85.5,
       "currency": "EUR",
       "date": "2024-01-20T19:00:00Z",
       "description": "Team dinner after project completion",
@@ -471,18 +515,21 @@ Get a specific expense by ID.
 ```
 
 ### PUT /expenses/[id]
+
 Update an expense.
 
 **Request Body:**
+
 ```json
 {
   "title": "Updated Expense Title",
-  "amount": 95.50,
+  "amount": 95.5,
   "description": "Updated description"
 }
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -490,7 +537,7 @@ Update an expense.
     "expense": {
       "id": "expense_id",
       "title": "Updated Expense Title",
-      "amount": 95.50,
+      "amount": 95.5,
       "description": "Updated description",
       "updated_at": "2024-01-21T00:00:00Z"
     }
@@ -499,9 +546,11 @@ Update an expense.
 ```
 
 ### DELETE /expenses/[id]
+
 Delete an expense.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -512,9 +561,11 @@ Delete an expense.
 ## 💳 Balances API
 
 ### GET /balances/[groupId]
+
 Get balance information for a group.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -577,9 +628,11 @@ Get balance information for a group.
 ```
 
 ### POST /balances/[groupId]/settle
+
 Create a settlement between users.
 
 **Request Body:**
+
 ```json
 {
   "fromUserId": "user_id_3",
@@ -590,6 +643,7 @@ Create a settlement between users.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -616,14 +670,17 @@ Create a settlement between users.
 ## 📊 Reports API
 
 ### GET /reports/[groupId]/expenses
+
 Generate expense report for a group.
 
 **Query Parameters:**
+
 - `startDate` (optional): Start date (YYYY-MM-DD)
 - `endDate` (optional): End date (YYYY-MM-DD)
 - `format` (optional): Export format (csv, pdf) - default: json
 
 **Response (JSON):**
+
 ```json
 {
   "success": true,
@@ -637,7 +694,7 @@ Generate expense report for a group.
       "end": "2024-01-31"
     },
     "summary": {
-      "total_expenses": 1250.50,
+      "total_expenses": 1250.5,
       "total_members": 4,
       "average_expense": 62.53,
       "expense_count": 20
@@ -646,7 +703,7 @@ Generate expense report for a group.
       {
         "id": "expense_id",
         "title": "Dinner at Restaurant",
-        "amount": 85.50,
+        "amount": 85.5,
         "date": "2024-01-20",
         "paid_by": "John Doe",
         "split_between": ["John Doe", "Jane Smith", "Bob Wilson"]
@@ -657,12 +714,15 @@ Generate expense report for a group.
 ```
 
 ### GET /reports/[groupId]/balances
+
 Generate balance report for a group.
 
 **Query Parameters:**
+
 - `format` (optional): Export format (csv, pdf) - default: json
 
 **Response (JSON):**
+
 ```json
 {
   "success": true,
@@ -696,6 +756,7 @@ Generate balance report for a group.
 ## 🔧 Error Handling
 
 ### HTTP Status Codes
+
 - **200 OK**: Successful request
 - **201 Created**: Resource created successfully
 - **400 Bad Request**: Invalid request parameters
@@ -709,6 +770,7 @@ Generate balance report for a group.
 ### Common Error Responses
 
 #### Validation Error
+
 ```json
 {
   "success": false,
@@ -727,6 +789,7 @@ Generate balance report for a group.
 ```
 
 #### Authentication Error
+
 ```json
 {
   "success": false,
@@ -736,6 +799,7 @@ Generate balance report for a group.
 ```
 
 #### Not Found Error
+
 ```json
 {
   "success": false,
@@ -745,6 +809,7 @@ Generate balance report for a group.
 ```
 
 #### Permission Error
+
 ```json
 {
   "success": false,
@@ -756,12 +821,14 @@ Generate balance report for a group.
 ## 📝 Rate Limiting
 
 ### API Rate Limits
+
 - **Authentication endpoints**: 5 requests per minute
 - **Group endpoints**: 60 requests per minute
 - **Expense endpoints**: 120 requests per minute
 - **Balance endpoints**: 30 requests per minute
 
 ### Rate Limit Response
+
 ```json
 {
   "success": false,
@@ -778,20 +845,23 @@ Generate balance report for a group.
 ## 🔒 Security Considerations
 
 ### Input Validation
+
 - All inputs are validated using Zod schemas
 - SQL injection prevention with parameterized queries
 - XSS protection through output encoding
 
 ### Authentication
+
 - JWT tokens with expiration (24 hours)
 - Refresh token mechanism (future enhancement)
 - Password hashing with bcrypt
 
 ### Authorization
+
 - Role-based access control (admin, member, viewer)
 - Resource ownership validation
 - Group isolation enforcement
 
 ---
 
-*This API design document should be updated as the application evolves. All endpoints should be implemented according to these specifications.*
+_This API design document should be updated as the application evolves. All endpoints should be implemented according to these specifications._

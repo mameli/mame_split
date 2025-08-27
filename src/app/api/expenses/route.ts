@@ -5,7 +5,7 @@ const mockExpenses = [
   {
     id: '1',
     title: 'Hotel booking',
-    amount: 200.00,
+    amount: 200.0,
     paid_by_id: 'user1',
     group_id: '1',
     date: new Date().toISOString(),

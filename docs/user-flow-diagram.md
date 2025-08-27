@@ -91,15 +91,15 @@ graph TD
         A[Header] --> B[User Info]
         A --> C[Navigation]
         A --> D[Logout]
-        
+
         E[Quick Stats] --> F[Total Groups]
         E --> G[Total Expenses]
         E --> H[Active Groups]
-        
+
         I[Groups Grid] --> J[Group Card 1]
         I --> K[Group Card 2]
         I --> L[Group Card 3]
-        
+
         M[Actions] --> N[Create Group]
         M --> O[Import Expenses]
         M --> P[Settings]
@@ -125,14 +125,14 @@ graph LR
         A --> C[Description]
         A --> D[Created Date]
         A --> E[Actions]
-        
+
         F[Members Section] --> G[Member List]
         F --> H[Add Member]
-        
+
         I[Expense Summary] --> J[Total Expenses]
         I --> K[This Month]
         I --> L[Average per Expense]
-        
+
         M[Navigation] --> N[Expenses Tab]
         M --> O[Balance Tab]
         M --> P[Settings Tab]
@@ -210,11 +210,11 @@ graph TD
         E[John Doe] --> F[Paid: €625.25]
         E --> G[Owed: €416.83]
         E --> H[Balance: +€208.42]
-        
+
         I[Jane Smith] --> J[Paid: €416.83]
         I --> K[Owed: €416.83]
         I --> L[Balance: €0.00]
-        
+
         M[Bob Wilson] --> N[Paid: €208.42]
         M --> O[Owed: €416.83]
         M --> P[Balance: -€208.42]
@@ -249,7 +249,7 @@ graph LR
         A[Next.js App Router] --> B[Server Components]
         A --> C[Client Components]
         A --> D[API Routes]
-        
+
         E[TypeScript] --> F[Type Safety]
         E --> G[Interface Definitions]
         E --> H[Type Checking]
@@ -259,7 +259,7 @@ graph LR
         I[Tailwind CSS] --> J[Responsive Design]
         I --> K[Utility Classes]
         I --> L[Custom Themes]
-        
+
         M[shadcn/ui] --> N[Component Library]
         M --> O[Accessibility]
         M --> P[Consistent Design]
@@ -299,11 +299,11 @@ graph TB
         F[Supabase Client] --> G[Auth State]
         F --> H[Database Operations]
         F --> I[Real-time Updates]
-        
+
         J[Drizzle ORM] --> K[Type-safe Queries]
         J --> L[Database Schema]
         J --> M[Migrations]
-        
+
         N[Zod Validation] --> O[Form Validation]
         N --> P[Schema Checking]
         N --> Q[Error Handling]
@@ -339,15 +339,15 @@ graph TD
         A[Authentication Errors] --> B[Invalid Credentials]
         A --> C[Network Issues]
         A --> D[Session Expired]
-        
+
         E[Form Validation Errors] --> F[Required Fields]
         E --> G[Invalid Formats]
         E --> H[Business Logic]
-        
+
         I[API Errors] --> J[Network Failures]
         I --> K[Server Errors]
         I --> L[Rate Limiting]
-        
+
         M[UI Errors] --> N[Component Errors]
         M --> O[State Management]
         M --> P[Rendering Issues]
@@ -387,15 +387,15 @@ graph LR
     subgraph "Loading States"
         A[Authentication Loading] --> B[Login Spinner]
         A --> C[Registration Spinner]
-        
+
         D[Data Loading] --> E[Skeleton Screens]
         D --> F[Progress Indicators]
         D --> G[Loading Messages]
-        
+
         H[Form Loading] --> I[Button Spinners]
         H --> J[Form Validation]
         H --> K[File Upload Progress]
-        
+
         L[Navigation Loading] --> M[Page Transitions]
         L --> N[Route Changes]
         L --> O[Back Navigation]
@@ -437,7 +437,7 @@ graph TD
         A --> C[Compact Layouts]
         A --> D[Gesture Support]
         A --> E[Performance Optimized]
-        
+
         F[Touch Interactions] --> G[Large Buttons]
         F --> H[Swipe Gestures]
         F --> I[Pinch to Zoom]
@@ -449,7 +449,7 @@ graph TD
         K --> M[Split Views]
         K --> N[Improved Spacing]
         K --> O[Enhanced Typography]
-        
+
         P[Tablet Interactions] --> Q[Mouse Support]
         P --> R[Keyboard Navigation]
         P --> S[Multi-touch]
@@ -460,7 +460,7 @@ graph TD
         T --> V[Enhanced Features]
         T --> W[Detailed Information]
         T --> X[Mouse Interactions]
-        
+
         Y[Desktop Interactions] --> Z[Right-click Menus]
         Y --> AA[Keyboard Shortcuts]
         Y --> AB[Drag and Drop]
@@ -492,15 +492,15 @@ graph LR
         A[Screen Reader Support] --> B[ARIA Labels]
         A --> C[Semantic HTML]
         A --> D[Live Regions]
-        
+
         E[Keyboard Navigation] --> F[Full Keyboard Access]
         E --> G[Focus Management]
         E --> H[Skip Links]
-        
+
         I[Visual Accessibility] --> J[Color Contrast]
         I --> K[Font Sizes]
         I --> L[High Contrast Mode]
-        
+
         M[Motor Accessibility] --> N[Large Click Targets]
         M --> O[Reduced Motion]
         M --> P[Voice Control]
@@ -510,7 +510,7 @@ graph LR
         Q[Development] --> R[Automated Testing]
         Q --> S[Manual Testing]
         Q --> T[User Feedback]
-        
+
         U[Standards] --> V[WCAG 2.1]
         U --> W[Section 508]
         U --> X[EN 301 549]
@@ -547,7 +547,7 @@ gantt
     Configure TypeScript      :         2024-01-02, 2d
     Setup Tailwind CSS        :         2024-01-03, 2d
     Install shadcn/ui         :         2024-01-04, 2d
-    
+
     section Authentication
     Supabase Auth Setup      :active, 2024-01-05, 3d
     Login/Register Forms     :         2024-01-06, 3d
@@ -565,12 +565,12 @@ gantt
     Basic Components         :active, 2024-01-09, 4d
     Forms & Validation       :         2024-01-10, 3d
     Layout Components        :         2024-01-11, 3d
-    
+
     section State Management
     Zustand Setup            :active, 2024-01-12, 2d
     Store Implementation     :         2024-01-13, 3d
     State Integration        :         2024-01-14, 2d
-    
+
     section Database
     Supabase Configuration  :active, 2024-01-15, 2d
     Drizzle ORM Setup        :         2024-01-16, 2d
@@ -588,7 +588,7 @@ gantt
     Group Management         :         2024-01-19, 4d
     Expense Management       :         2024-01-20, 4d
     Settlement Flow          :         2024-01-21, 3d
-    
+
     section Features
     CRUD Operations          :active, 2024-01-22, 4d
     Split Logic              :         2024-01-23, 3d
@@ -607,7 +607,7 @@ gantt
     Integration Tests        :         2024-01-27, 3d
     E2E Tests                :         2024-01-28, 3d
     Accessibility Testing    :         2024-01-29, 2d
-    
+
     section Optimization
     Performance Optimization :active, 2024-01-30, 3d
     UI/UX Improvements       :         2024-01-31, 3d

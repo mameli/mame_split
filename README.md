@@ -20,21 +20,25 @@ docs/
 ## 🎯 Quick Navigation
 
 ### For New Developers
+
 1. **Start with**: [User Flow Diagram](./docs/user-flow-diagram.md) - Understand the complete user journey
 2. **Then read**: [Flow Diagrams Guide](./docs/flow-diagrams.md) - Learn how to use and create diagrams
 3. **Finally**: [Technical Specifications](./docs/technical-specifications/) - Implementation details
 
 ### For Stakeholders
+
 1. **Start with**: [User Flow Diagram](./docs/user-flow-diagram.md) - High-level user journey
 2. **Then**: [Progressive Development Phases](./docs/user-flow-diagram.md#progressive-development-phases) - Implementation roadmap
 
 ### For Designers
+
 1. **Start with**: [User Flow Diagram](./docs/user-flow-diagram.md) - User interactions and flows
 2. **Then**: [Responsive Design Considerations](./docs/user-flow-diagram.md#responsive-design-considerations) - Multi-device support
 
 ## 📊 Key Diagrams Overview
 
 ### 1. Main User Flow Diagram
+
 - **File**: `docs/user-flow-diagram.md`
 - **Format**: Mermaid diagrams in Markdown
 - **Coverage**: Complete user journey from authentication to core features
@@ -45,6 +49,7 @@ docs/
   - Progressive development phases
 
 ### 2. PlantUML Sequence Diagram
+
 - **File**: `docs/mermaid-diagram.puml`
 - **Format**: PlantUML syntax
 - **Focus**: Detailed user interactions and system responses
@@ -54,9 +59,10 @@ docs/
   - Multi-device support considerations
 
 ### 3. Flow Diagrams Collection
+
 - **File**: `docs/flow-diagrams.md`
 - **Purpose**: Usage guide and additional diagram examples
-- **Content**: 
+- **Content**:
   - How to use existing diagrams
   - Best practices for creating new diagrams
   - Troubleshooting common issues
@@ -64,6 +70,7 @@ docs/
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 22 or higher
 - npm
 - Supabase account (free tier available)
@@ -71,7 +78,9 @@ docs/
 - Familiarity with Mermaid and/or PlantUML (helpful but not required)
 
 ### Installation
+
 1. Install dependencies:
+
 ```bash
 npm install
 # or
@@ -79,11 +88,13 @@ pnpm install
 ```
 
 2. Set up environment variables:
+
 ```bash
 cp .env.example .env.local
 ```
 
 Edit `.env.local` and add your Supabase credentials:
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
@@ -91,6 +102,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 ```
 
 3. Start the development server:
+
 ```bash
 npm run dev
 ```
@@ -98,13 +110,15 @@ npm run dev
 4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Viewing Diagrams
+
 1. **Online**: Use GitHub/GitLab's built-in Mermaid renderer
 2. **Local**: Use VS Code with Mermaid/PlantUML extensions
-3. **Tools**: 
+3. **Tools**:
    - [Mermaid Live Editor](https://mermaid.live/)
    - [PlantUML Online Server](https://www.plantuml.com/plantuml/uml/SyfFKj2rKt3CoKnELR1Io4ZDoSa70000)
 
 ### Creating Custom Diagrams
+
 1. **Choose the right tool**:
    - Use Mermaid for simple flows and charts
    - Use PlantUML for complex UML diagrams
@@ -115,6 +129,7 @@ npm run dev
 ## 🏗️ Architecture Overview
 
 ### Tech Stack Integration
+
 The documentation shows how all technologies work together:
 
 - **Next.js 15**: Frontend framework with App Router
@@ -127,6 +142,7 @@ The documentation shows how all technologies work together:
 - **Zod**: Schema validation and type inference
 
 ### Data Flow
+
 1. **User Input** → **Form Validation (Zod)** → **State Management (Zustand)**
 2. **State Changes** → **API Routes (Next.js)** → **Supabase Database**
 3. **Database Updates** → **Real-time Subscriptions** → **UI Updates**
@@ -135,6 +151,7 @@ The documentation shows how all technologies work together:
 ## 📈 Development Phases
 
 ### Phase 1: Setup Base ✅
+
 - [x] Create Next.js 15+ project with TypeScript
 - [x] Configure Tailwind CSS
 - [x] Install and configure shadcn/ui
@@ -142,6 +159,7 @@ The documentation shows how all technologies work together:
 - [x] Configure ESLint and Prettier
 
 ### Phase 2: Core Features
+
 - [ ] Create basic UI components with shadcn/ui
 - [ ] Implement state management with Zustand
 - [ ] Create TypeScript data models
@@ -150,6 +168,7 @@ The documentation shows how all technologies work together:
 - [ ] Implement API routes for expenses
 
 ### Phase 3: Frontend Implementation
+
 - [ ] Create main page with groups list
 - [ ] Create form for new group
 - [ ] Create group detail page
@@ -160,6 +179,7 @@ The documentation shows how all technologies work together:
 - [ ] Implement isolation between groups
 
 ### Phase 4: Testing & Optimization
+
 - [ ] Add form validation with Zod
 - [ ] Test basic functionality
 - [ ] Final UI/UX optimization
@@ -167,6 +187,7 @@ The documentation shows how all technologies work together:
 ## 🔧 Implementation Guidelines
 
 ### Code Organization
+
 ```
 src/
 ├── app/                    # Next.js App Router
@@ -184,12 +205,14 @@ src/
 ```
 
 ### Component Patterns
+
 - **Server Components**: For static content and data fetching
 - **Client Components**: For interactive elements and state
 - **Custom Hooks**: For reusable logic
 - **Higher-Order Components**: For cross-cutting concerns
 
 ### State Management
+
 - **Global State**: User authentication, app configuration
 - **Local State**: Form data, UI interactions
 - **Derived State**: Calculated values, filtered data
@@ -197,12 +220,14 @@ src/
 ## 🎨 Design System
 
 ### UI Components
+
 - Built with shadcn/ui for consistency
 - Customizable through Tailwind CSS
 - Accessible by default
 - Responsive design principles
 
 ### Color Scheme
+
 - **Primary**: Blue tones for actions and important elements
 - **Secondary**: Gray tones for backgrounds and borders
 - **Success**: Green for positive feedback
@@ -210,6 +235,7 @@ src/
 - **Warning**: Orange for cautionary messages
 
 ### Typography
+
 - **Headings**: Large, bold for hierarchy
 - **Body**: Regular weight for readability
 - **Small**: Lighter weight for secondary information
@@ -217,11 +243,13 @@ src/
 ## 🌐 Responsive Design
 
 ### Breakpoints
+
 - **Mobile**: < 768px (optimized for touch)
 - **Tablet**: 768px - 1024px (enhanced layouts)
 - **Desktop**: > 1024px (full features)
 
 ### Design Principles
+
 - **Mobile-first**: Build for mobile first, then enhance
 - **Progressive enhancement**: Basic functionality works everywhere
 - **Touch-friendly**: Large tap targets and gesture support
@@ -230,18 +258,21 @@ src/
 ## 🔒 Security Considerations
 
 ### Authentication
+
 - Supabase Auth for secure user management
 - JWT tokens for session management
 - Protected routes for sensitive operations
 - Password best practices enforced
 
 ### Data Security
+
 - Input validation with Zod
 - SQL injection prevention with Drizzle ORM
 - XSS protection through React's built-in protections
 - Secure storage of sensitive data
 
 ### Privacy
+
 - User data isolation between groups
 - Minimal data collection
 - GDPR compliance considerations
@@ -250,12 +281,14 @@ src/
 ## 📱 Mobile Considerations
 
 ### Performance
+
 - Optimized bundle sizes
 - Lazy loading of components
 - Image optimization
 - Caching strategies
 
 ### User Experience
+
 - Swipe gestures for navigation
 - Pull-to-refresh functionality
 - Offline capability with local storage
@@ -264,11 +297,13 @@ src/
 ## 🔄 Integration Points
 
 ### Third-Party Services
+
 - **Supabase**: Authentication and database
 - **Stripe**: Payment processing (future enhancement)
 - **Email Services**: Notifications (future enhancement)
 
 ### APIs
+
 - **RESTful API**: CRUD operations for groups and expenses
 - **Real-time API**: Live updates using Supabase subscriptions
 - **File Upload**: Receipt storage and management
@@ -276,12 +311,14 @@ src/
 ## 📊 Analytics & Monitoring
 
 ### Performance Metrics
+
 - Page load times
 - API response times
 - Error rates
 - User engagement
 
 ### User Behavior
+
 - Feature usage patterns
 - Drop-off points
 - Navigation flows
@@ -290,11 +327,13 @@ src/
 ## 🚀 Deployment
 
 ### Environment Setup
+
 - Development: Local development environment
 - Staging: Pre-production testing
 - Production: Live application
 
 ### CI/CD Pipeline
+
 - Automated testing
 - Code quality checks
 - Security scanning
@@ -303,12 +342,14 @@ src/
 ## 🤝 Contributing
 
 ### Documentation Standards
+
 - Keep diagrams up-to-date with code changes
 - Use consistent formatting and naming conventions
 - Include examples and use cases
 - Maintain version history
 
 ### Code Quality
+
 - Follow TypeScript best practices
 - Write comprehensive tests
 - Document complex logic
@@ -317,11 +358,13 @@ src/
 ## 📞 Support
 
 ### Getting Help
+
 1. **Start with**: Review existing documentation
 2. **Then check**: GitHub issues and discussions
 3. **Finally ask**: Team members or maintainers
 
 ### Reporting Issues
+
 - Use GitHub issue templates
 - Provide reproduction steps
 - Include relevant screenshots or logs
@@ -330,6 +373,7 @@ src/
 ## 📝 Changelog
 
 ### Version 1.0.0
+
 - ✅ Complete user flow documentation
 - ✅ Technical architecture diagrams
 - ✅ Implementation guidelines
@@ -339,6 +383,7 @@ src/
 - ✅ Phase 1: Setup Base completed
 
 ### Future Enhancements
+
 - 🔄 Interactive diagram previews
 - 🔄 API documentation
 - 🔄 Deployment guides
@@ -347,6 +392,7 @@ src/
 ## 🔍 Key Features
 
 ### Core Functionality
+
 - **Group Management**: Create groups (e.g., "Trip to Japan")
 - **Member Management**: Add members to groups with name/email
 - **Expense Tracking**: Add expenses with equal/custom split (e.g., €10 split 5/5 or 7/3)
@@ -354,6 +400,7 @@ src/
 - **Group Isolation**: Complete separation between different groups
 
 ### Technical Requirements
+
 - Single-user application (no notifications/emails)
 - Progressive development approach
 - Focus on core functionality and iterative implementation
@@ -381,12 +428,14 @@ The application uses Supabase Auth for session isolation:
 - **Session Isolation**: Authentication for user data separation only
 
 ### Auth Setup
+
 1. Configure Supabase Auth in your project dashboard
 2. Set up authentication providers (email/password)
 3. Configure user confirmation settings
 4. Set up password recovery (optional)
 
 ### Auth Flow
+
 1. User signs up or logs in
 2. Session is created and stored
 3. Protected routes check for valid session
@@ -408,4 +457,4 @@ This project is licensed under the MIT License.
 
 ---
 
-*This documentation is a living document and should be updated regularly as the Mame Split application evolves.*
+_This documentation is a living document and should be updated regularly as the Mame Split application evolves._

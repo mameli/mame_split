@@ -18,6 +18,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 ## Development Phases
 
 ### Phase 1: Setup Base
+
 - [ ] Initialize Next.js 15+ project with TypeScript
 - [ ] Configure Tailwind CSS
 - [ ] Install and configure shadcn/ui
@@ -25,6 +26,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 - [ ] Configure ESLint and Prettier
 
 ### Phase 2: Core Features Implementation
+
 - [ ] Create basic UI components with shadcn/ui
 - [ ] Implement state management with Zustand
 - [ ] Create TypeScript data models
@@ -34,6 +36,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 - [ ] Implement API routes for expenses
 
 ### Phase 3: Frontend Pages and Components
+
 - [ ] Create main page with groups list
 - [ ] Create form for new group (e.g., "Trip to Japan")
 - [ ] Create group detail page
@@ -44,6 +47,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 - [ ] Implement isolation between groups
 
 ### Phase 4: Testing & Optimization
+
 - [ ] Add form validation with Zod
 - [ ] Test basic functionality
 - [ ] Final UI/UX optimization
@@ -51,6 +55,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 ## Key Features to Implement
 
 ### Core Functionality
+
 - **Group Management**: Create groups with names like "Trip to Japan"
 - **Member Management**: Add members to groups
 - **Expense Tracking**: Add expenses with flexible split options
@@ -58,6 +63,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 - **Group Isolation**: Complete separation between different groups
 
 ### Technical Requirements
+
 - Single-user application (no notifications/emails)
 - Progressive development approach
 - Focus on simplicity and iterative implementation
@@ -67,6 +73,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 ## Database Schema
 
 ### Core Tables:
+
 - `users` - User accounts for session isolation
 - `groups` - Expense groups (id, name, description, creator_id, created_at)
 - `group_members` - Group members (id, name, email, group_id, joined_at)
@@ -84,6 +91,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 ## Step-by-Step Implementation
 
 ### Phase 1: Setup
+
 1. Initialize Next.js 15+ with TypeScript
 2. Install and configure Tailwind CSS
 3. Install and configure shadcn/ui
@@ -91,6 +99,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 5. Configure ESLint and Prettier
 
 ### Phase 2: Core Components
+
 1. Create basic UI components (Button, Input, Card, Form)
 2. Set up Zustand for state management
 3. Define TypeScript interfaces for data models
@@ -99,6 +108,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 6. Create basic API routes structure
 
 ### Phase 3: Main Features
+
 1. Create groups list page
 2. Implement group creation form
 3. Create group detail page
@@ -109,6 +119,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 8. Ensure group isolation
 
 ### Phase 4: Polish
+
 1. Add Zod form validation
 2. Test all functionality
 3. Optimize UI/UX
@@ -117,6 +128,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 ## Testing Checklist
 
 ### Basic Setup Testing
+
 - [ ] Next.js project starts correctly
 - [ ] TypeScript compilation works
 - [ ] Tailwind CSS styles apply
@@ -125,6 +137,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 - [ ] User registration/login functionality
 
 ### Core Features Testing
+
 - [ ] Create new group
 - [ ] View groups list
 - [ ] Navigate to group detail
@@ -135,6 +148,7 @@ Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and D
 - [ ] Group isolation works
 
 ### Integration Testing
+
 - [ ] API routes work correctly
 - [ ] Database operations succeed
 - [ ] State management updates UI
@@ -167,6 +181,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 ## Authentication Implementation Notes
 
 ### Supabase Auth Setup
+
 1. **Install Dependencies**: `@supabase/auth-helpers-nextjs`
 2. **Create Auth Components**: Login and register forms
 3. **Set up Auth Provider**: Configure Supabase Auth provider
@@ -174,6 +189,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 5. **Session Management**: Handle user sessions and logout
 
 ### Key Auth Features to Implement
+
 - [ ] Email/password registration
 - [ ] Email/password login
 - [ ] Session persistence
@@ -182,6 +198,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 - [ ] Auth state management
 
 ### Auth Testing Checklist
+
 - [ ] User can register with email/password
 - [ ] User can login with valid credentials
 - [ ] Invalid login attempts are handled properly

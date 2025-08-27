@@ -7,7 +7,8 @@ This directory contains various flow diagrams for the Mame Split application, cr
 ### 1. Main User Flow Diagram (`user-flow-diagram.md`)
 
 **Format**: Mermaid diagrams embedded in Markdown
-**Content**: 
+**Content**:
+
 - Complete user journey from authentication to settlement
 - Tech stack integration visualization
 - Error handling and loading states
@@ -15,6 +16,7 @@ This directory contains various flow diagrams for the Mame Split application, cr
 - Progressive development phases
 
 **Key Features**:
+
 - Interactive Mermaid syntax (renderable in GitHub, GitLab, etc.)
 - Detailed breakdown of each application phase
 - Visual representation of data flow and state management
@@ -23,13 +25,15 @@ This directory contains various flow diagrams for the Mame Split application, cr
 ### 2. PlantUML Diagram (`mermaid-diagram.puml`)
 
 **Format**: PlantUML syntax
-**Content**: 
+**Content**:
+
 - Sequential flow diagram showing user interactions
 - Decision points and error handling
 - Loading states and system responses
 - Multi-device support considerations
 
 **Key Features**:
+
 - Professional diagram styling with themes
 - Legend and annotations for clarity
 - Color-coded elements (user actions, system responses, errors, loading states)
@@ -38,16 +42,19 @@ This directory contains various flow diagrams for the Mame Split application, cr
 ### 3. Additional Diagrams (To be created)
 
 #### Sequence Diagrams
+
 - Authentication flow with Supabase
 - Database operations with Drizzle ORM
 - Real-time updates with Supabase subscriptions
 
 #### State Diagrams
+
 - Application state transitions
 - Form validation states
 - Error handling states
 
 #### Component Diagrams
+
 - Next.js component hierarchy
 - Zustand store structure
 - Supabase integration points
@@ -87,14 +94,16 @@ This directory contains various flow diagrams for the Mame Split application, cr
 ## Diagramming Tools Used
 
 ### Mermaid
+
 - **Purpose**: Flowcharts, sequence diagrams, Gantt charts
 - **Format**: Markdown-compatible syntax
-- **Benefits**: 
+- **Benefits**:
   - Easy to version control
   - Renderable in GitHub/GitLab
   - Wide tool support
 
 ### PlantUML
+
 - **Purpose**: Sequence diagrams, use case diagrams, component diagrams
 - **Format**: Text-based UML syntax
 - **Benefits**:
@@ -105,6 +114,7 @@ This directory contains various flow diagrams for the Mame Split application, cr
 ## Best Practices
 
 ### Creating Diagrams
+
 1. **Keep diagrams focused**: Each diagram should have a clear purpose
 2. **Use consistent styling**: Maintain color coding and notation throughout
 3. **Include legends**: Always explain symbols and color meanings
@@ -112,6 +122,7 @@ This directory contains various flow diagrams for the Mame Split application, cr
 5. **Version control**: Track changes to understand diagram evolution
 
 ### Maintenance
+
 1. **Review during development**: Update diagrams as features are implemented
 2. **Validate with team**: Ensure diagrams accurately represent the system
 3. **Document changes**: Keep a changelog for diagram updates
@@ -120,12 +131,14 @@ This directory contains various flow diagrams for the Mame Split application, cr
 ## Future Enhancements
 
 ### Planned Diagrams
+
 1. **API Flow Diagrams**: Show request/response cycles
 2. **Database Schema Diagrams**: Visualize table relationships
 3. **Deployment Architecture**: Infrastructure and deployment flow
 4. **Security Flow**: Authentication and authorization flows
 
 ### Interactive Features
+
 1. **Clickable diagrams**: Link diagram elements to related documentation
 2. **Dynamic updates**: Connect diagrams to code changes
 3. **Collaborative editing**: Real-time diagram collaboration
@@ -169,4 +182,4 @@ When adding new diagrams:
 
 ---
 
-*This documentation is part of the Mame Split project and should be maintained alongside the codebase.*
+_This documentation is part of the Mame Split project and should be maintained alongside the codebase._

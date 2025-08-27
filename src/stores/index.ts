@@ -30,10 +30,10 @@ interface ExpenseState {
 export const useAuthStore = create<AuthState>()(
   devtools(
     persist(
-      (set) => ({
+      set => ({
         user: null,
         isAuthenticated: false,
-        login: (user) => set({ user, isAuthenticated: true }),
+        login: user => set({ user, isAuthenticated: true }),
         logout: () => set({ user: null, isAuthenticated: false }),
       }),
       {
@@ -44,19 +44,19 @@ export const useAuthStore = create<AuthState>()(
 );
 
 export const useGroupStore = create<GroupState>()(
-  devtools((set) => ({
+  devtools(set => ({
     groups: [],
     currentGroup: null,
-    setGroups: (groups) => set({ groups }),
-    setCurrentGroup: (group) => set({ currentGroup: group }),
-    addGroup: (group) => set((state) => ({ groups: [...state.groups, group] })),
+    setGroups: groups => set({ groups }),
+    setCurrentGroup: group => set({ currentGroup: group }),
+    addGroup: group => set(state => ({ groups: [...state.groups, group] })),
   }))
 );
 
 export const useExpenseStore = create<ExpenseState>()(
-  devtools((set) => ({
+  devtools(set => ({
     expenses: [],
-    setExpenses: (expenses) => set({ expenses }),
-    addExpense: (expense) => set((state) => ({ expenses: [...state.expenses, expense] })),
+    setExpenses: expenses => set({ expenses }),
+    addExpense: expense => set(state => ({ expenses: [...state.expenses, expense] })),
   }))
 );

@@ -5,115 +5,145 @@ This document outlines the database schema for the Mame Split expense tracking a
 ## 📊 Database Overview
 
 ### Database Provider
+
 - **PostgreSQL** (hosted on Supabase)
 - **Drizzle ORM** for type-safe database operations
 - **Supabase Auth** for user authentication (session isolation only)
 
 ### Key Design Principles
+
 - **User Authentication**: Only for session isolation between users
 - **Group Members**: Non-authenticated users can be added to groups with name/email
 - **Essential Model**: 5 tables focused on core functionality
 - **Core Features**: Groups, expenses, splits, and balances only
 
 ### Connection Configuration
+
 ```typescript
 // lib/supabase.ts
-import { createClient } from '@supabase/supabase-js'
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
-import * as schema from './schema'
+import { createClient } from '@supabase/supabase-js';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-const client = createClient(supabaseUrl, supabaseKey)
+const client = createClient(supabaseUrl, supabaseKey);
 
 // For Drizzle ORM
-const connectionString = process.env.DATABASE_URL!
-const sql = postgres(connectionString)
-export const db = drizzle(sql, { schema })
+const connectionString = process.env.DATABASE_URL!;
+const sql = postgres(connectionString);
+export const db = drizzle(sql, { schema });
 
 // For Supabase client operations
-export const supabase = client
+export const supabase = client;
 ```
 
 ## 🗄️ Database Schema
 
 ### Users Table
+
 Stores user information for session isolation. Members don't need to be authenticated users.
 
 ```typescript
 // schema.ts
-import { pgTable, text, timestamp } from 'drizzle-orm/pg-core'
-import { createId } from '@paralleldrive/cuid2'
+import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { createId } from '@paralleldrive/cuid2';
 
 export const users = pgTable('users', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => createId()),
   email: text('email').notNull().unique(),
   name: text('name').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
-})
+});
 ```
 
 ### Groups Table
+
 Main entity for expense groups. Each group belongs to one user for isolation.
 
 ```typescript
 export const groups = pgTable('groups', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => createId()),
   name: text('name').notNull(),
   description: text('description'),
   currency: text('currency').notNull().default('EUR'),
-  creatorId: text('creator_id').notNull().references(() => users.id),
+  creatorId: text('creator_id')
+    .notNull()
+    .references(() => users.id),
   createdAt: timestamp('created_at').defaultNow().notNull(),
-})
+});
 ```
 
 ### Group Members Table
+
 Manages group membership. Members can be non-authenticated users with just name/email.
 
 ```typescript
 export const groupMembers = pgTable('group_members', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
-  groupId: text('group_id').notNull().references(() => groups.id, { onDelete: 'cascade' }),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => createId()),
+  groupId: text('group_id')
+    .notNull()
+    .references(() => groups.id, { onDelete: 'cascade' }),
   name: text('name').notNull(), // Member name (not necessarily an authenticated user)
   email: text('email').notNull(), // Member email
   joinedAt: timestamp('joined_at').defaultNow().notNull(),
-})
+});
 ```
 
 ### Expenses Table
+
 Stores individual expense records. Paid by group members, not necessarily authenticated users.
 
 ```typescript
 export const expenses = pgTable('expenses', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
-  groupId: text('group_id').notNull().references(() => groups.id, { onDelete: 'cascade' }),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => createId()),
+  groupId: text('group_id')
+    .notNull()
+    .references(() => groups.id, { onDelete: 'cascade' }),
   title: text('title').notNull(),
   description: text('description'),
   amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
   currency: text('currency').notNull().default('EUR'),
-  paidById: text('paid_by_id').notNull().references(() => groupMembers.id),
+  paidById: text('paid_by_id')
+    .notNull()
+    .references(() => groupMembers.id),
   date: timestamp('date').defaultNow().notNull(),
-})
+});
 ```
 
 ### Expense Splits Table
+
 Manages how expenses are split between group members. Simplified with single amount field.
 
 ```typescript
 export const expenseSplits = pgTable('expense_splits', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
-  expenseId: text('expense_id').notNull().references(() => expenses.id, { onDelete: 'cascade' }),
-  memberId: text('member_id').notNull().references(() => groupMembers.id, { onDelete: 'cascade' }),
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => createId()),
+  expenseId: text('expense_id')
+    .notNull()
+    .references(() => expenses.id, { onDelete: 'cascade' }),
+  memberId: text('member_id')
+    .notNull()
+    .references(() => groupMembers.id, { onDelete: 'cascade' }),
   amount: decimal('amount', { precision: 10, scale: 2 }).notNull(), // Single amount field instead of amountOwed + amountPaid
-})
+});
 ```
-
 
 ## 🔗 Database Relationships
 
 ### Relationship Diagram
+
 ```mermaid
 erDiagram
     USERS ||--o{ GROUPS : creates
@@ -168,6 +198,7 @@ erDiagram
 ```
 
 ### Foreign Key Relationships
+
 ```typescript
 // Groups -> Users (creator)
 groups.creatorId -> users.id
@@ -191,7 +222,8 @@ expenseSplits.memberId -> groupMembers.id
 ## 📝 Database Indexes
 
 ### Performance Indexes
-```sql
+
+````sql
 -- Groups table indexes
 CREATE INDEX idx_groups_creator_id ON groups(creator_id);
 CREATE INDEX idx_groups_created_at ON groups(created_at DESC);
@@ -227,9 +259,10 @@ CREATE INDEX idx_expenses_paid_by_id ON expenses(paid_by_id);
 
 -- Expense splits indexes for balance calculations
 CREATE INDEX idx_expense_splits_member_expense ON expense_splits(member_id, expense_id);
-```
+````
 
 ### Note on Indexes
+
 - Essential indexes for core operations (5 indexes)
 - No full-text search indexes (not needed for core app)
 - Focus on core query patterns: group filtering, expense listing, balance calculations
@@ -237,6 +270,7 @@ CREATE INDEX idx_expense_splits_member_expense ON expense_splits(member_id, expe
 ## 🔄 Database Views (Simplified)
 
 ### Group Balances View
+
 ```sql
 CREATE MATERIALIZED VIEW group_balances AS
 SELECT
@@ -276,6 +310,7 @@ CREATE INDEX idx_group_balances_group_member ON group_balances(group_id, member_
 ```
 
 ### Note on Views
+
 - Balance calculation using single `amount` field
 - Core balance tracking without complex settlements
 - Focus on essential balance calculations only
@@ -283,18 +318,19 @@ CREATE INDEX idx_group_balances_group_member ON group_balances(group_id, member_
 ## 🛠️ Database Migrations
 
 ### Migration Structure
+
 ```typescript
 // migrations/001_initial_schema.ts
-import { sql } from 'drizzle-orm'
-import { pgTable, text, timestamp, uuid, decimal } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm';
+import { pgTable, text, timestamp, uuid, decimal } from 'drizzle-orm/pg-core';
 
 export const migrations = {
   up: async (db: any) => {
     await sql`
       CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
       CREATE EXTENSION IF NOT EXISTS "pg_trgm";
-    `
-    
+    `;
+
     // Create tables
     await db.execute(`
       CREATE TABLE users (
@@ -305,23 +341,24 @@ export const migrations = {
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       );
-    `)
-    
+    `);
+
     // Create other tables...
   },
-  
+
   down: async (db: any) => {
     // Drop tables in reverse order
-    await db.execute('DROP TABLE IF EXISTS expense_splits CASCADE;')
-    await db.execute('DROP TABLE IF EXISTS expenses CASCADE;')
-    await db.execute('DROP TABLE IF EXISTS group_members CASCADE;')
-    await db.execute('DROP TABLE IF EXISTS groups CASCADE;')
-    await db.execute('DROP TABLE IF EXISTS users CASCADE;')
-  }
-}
+    await db.execute('DROP TABLE IF EXISTS expense_splits CASCADE;');
+    await db.execute('DROP TABLE IF EXISTS expenses CASCADE;');
+    await db.execute('DROP TABLE IF EXISTS group_members CASCADE;');
+    await db.execute('DROP TABLE IF EXISTS groups CASCADE;');
+    await db.execute('DROP TABLE IF EXISTS users CASCADE;');
+  },
+};
 ```
 
 ### Migration Commands
+
 ```bash
 # Create migration
 npx drizzle-kit generate:sqlite --name initial_schema
@@ -336,7 +373,8 @@ npx drizzle-kit migrate:reset
 ## 🔒 Database Security
 
 ### Row Level Security (RLS)
-```sql
+
+````sql
 -- Enable RLS on essential tables
 ALTER TABLE groups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE group_members ENABLE ROW LEVEL SECURITY;
@@ -401,11 +439,12 @@ export async function createClient() {
     }
   )
 }
-```
+````
 
 ## 📊 Database Optimization
 
 ### Query Optimization
+
 ```typescript
 // Optimized query for group dashboard
 export async function getGroupDashboard(groupId: string, userId: string) {
@@ -438,42 +477,43 @@ export async function getGroupDashboard(groupId: string, userId: string) {
       ))
       GROUP BY g.id
     `,
-    params: [userId, userId, groupId, userId, userId]
-  })
-  
-  return result[0]
+    params: [userId, userId, groupId, userId, userId],
+  });
+
+  return result[0];
 }
 ```
 
 ### Connection Pooling
+
 ```typescript
 // lib/database.ts
-import postgres from 'postgres'
-import { drizzle } from 'drizzle-orm/postgres-js'
-import * as schema from './schema'
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import * as schema from './schema';
 
 // Create connection pool
-const connectionString = process.env.DATABASE_URL!
+const connectionString = process.env.DATABASE_URL!;
 const sql = postgres(connectionString, {
   max: 10, // Maximum number of connections in the pool
   idle_timeout: 20, // Close connections after 20 seconds of inactivity
   connect_timeout: 10, // Timeout for establishing a connection
   prepare: false, // Disable prepared statements for connection pooling
-})
+});
 
-export const db = drizzle(sql, { schema })
+export const db = drizzle(sql, { schema });
 
 // Health check function
 export async function checkDatabaseHealth() {
   try {
-    await sql`SELECT 1`
-    return { status: 'healthy', timestamp: new Date().toISOString() }
+    await sql`SELECT 1`;
+    return { status: 'healthy', timestamp: new Date().toISOString() };
   } catch (error) {
-    return { 
-      status: 'unhealthy', 
-      error: error.message, 
-      timestamp: new Date().toISOString() 
-    }
+    return {
+      status: 'unhealthy',
+      error: error.message,
+      timestamp: new Date().toISOString(),
+    };
   }
 }
 ```
@@ -481,31 +521,32 @@ export async function checkDatabaseHealth() {
 ## 🔧 Database Integration Points
 
 ### Drizzle ORM Integration
+
 ```typescript
 // lib/db.ts
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
-import * as schema from './schema'
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema';
 
-const connectionString = process.env.DATABASE_URL!
-const client = postgres(connectionString)
+const connectionString = process.env.DATABASE_URL!;
+const client = postgres(connectionString);
 
-export const db = drizzle(client, { 
+export const db = drizzle(client, {
   schema,
   logger: process.env.NODE_ENV === 'development',
-})
+});
 
 // Helper functions for common operations
 export async function findUserById(id: string) {
-  return db.select().from(schema.users).where(eq(schema.users.id, id)).limit(1)
+  return db.select().from(schema.users).where(eq(schema.users.id, id)).limit(1);
 }
 
 export async function findUserByEmail(email: string) {
-  return db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1)
+  return db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1);
 }
 
 export async function createGroup(data: typeof schema.groups.$inferInsert) {
-  return db.insert(schema.groups).values(data).returning()
+  return db.insert(schema.groups).values(data).returning();
 }
 
 export async function findGroupsByUserId(userId: string) {
@@ -523,17 +564,12 @@ export async function findGroupsByUserId(userId: string) {
     .from(schema.groups)
     .leftJoin(schema.groupMembers, eq(schema.groupMembers.groupId, schema.groups.id))
     .leftJoin(schema.expenses, eq(schema.expenses.groupId, schema.groups.id))
-    .where(
-      or(
-        eq(schema.groups.creatorId, userId),
-        eq(schema.groupMembers.userId, userId)
-      )
-    )
+    .where(or(eq(schema.groups.creatorId, userId), eq(schema.groupMembers.userId, userId)))
     .groupBy(schema.groups.id)
-    .orderBy(desc(schema.groups.createdAt))
+    .orderBy(desc(schema.groups.createdAt));
 }
 ```
 
 ---
 
-*This database schema document provides a comprehensive foundation for the Mame Split application. The schema should be reviewed and updated as the application requirements evolve.*
+_This database schema document provides a comprehensive foundation for the Mame Split application. The schema should be reviewed and updated as the application requirements evolve._
