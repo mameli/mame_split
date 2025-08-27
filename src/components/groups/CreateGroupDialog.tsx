@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useGroupStore } from '@/stores';
+import { useGroupStore, useAuthStore } from '@/stores';
 
 interface CreateGroupDialogProps {
   open: boolean;
@@ -17,6 +17,7 @@ export default function CreateGroupDialog({ open, onOpenChange }: CreateGroupDia
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
   const { addGroup } = useGroupStore();
+  const { user } = useAuthStore();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +33,6 @@ export default function CreateGroupDialog({ open, onOpenChange }: CreateGroupDia
         body: JSON.stringify({
           name: name.trim(),
           description: description.trim() || undefined,
-          creator_id: 'user-1', // This would come from auth in a real app
         }),
       });
 

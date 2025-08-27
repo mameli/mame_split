@@ -5,16 +5,29 @@ import { authHelpers } from '@/lib/supabase';
 import { getUserGroups } from '@/lib/group-isolation';
 
 // GET /api/groups - Fetch all groups for the current user
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    // Get current user
+    // Get current user from headers first, then fall back to authHelpers
     let user;
-    try {
-      user = await authHelpers.getCurrentUser();
-    } catch (error) {
-      console.log('🔍 DEBUG: No authenticated user found, returning empty groups array');
-      // Return empty groups array if user is not authenticated
-      return NextResponse.json([]);
+    const headers = new Headers(request.headers);
+    const userId = headers.get('x-user-id');
+    const userEmail = headers.get('x-user-email');
+    
+    if (userId && userEmail) {
+      // Create a user object from headers
+      user = {
+        id: userId,
+        email: userEmail,
+        user_metadata: {},
+      };
+    } else {
+      try {
+        user = await authHelpers.getCurrentUser();
+      } catch (error) {
+        console.log('🔍 DEBUG: No authenticated user found, returning empty groups array');
+        // Return empty groups array if user is not authenticated
+        return NextResponse.json([]);
+      }
     }
     
     if (!user) {
@@ -34,13 +47,26 @@ export async function GET() {
 // POST /api/groups - Create a new group
 export async function POST(request: NextRequest) {
   try {
-    // Get current user
+    // Get current user from headers first, then fall back to authHelpers
     let user;
-    try {
-      user = await authHelpers.getCurrentUser();
-    } catch (error) {
-      console.log('🔍 DEBUG: No authenticated user found, cannot create group');
-      return NextResponse.json({ error: 'Authentication required to create groups' }, { status: 401 });
+    const headers = new Headers(request.headers);
+    const userId = headers.get('x-user-id');
+    const userEmail = headers.get('x-user-email');
+    
+    if (userId && userEmail) {
+      // Create a user object from headers
+      user = {
+        id: userId,
+        email: userEmail,
+        user_metadata: {},
+      };
+    } else {
+      try {
+        user = await authHelpers.getCurrentUser();
+      } catch (error) {
+        console.log('🔍 DEBUG: No authenticated user found, cannot create group');
+        return NextResponse.json({ error: 'Authentication required to create groups' }, { status: 401 });
+      }
     }
     
     if (!user) {

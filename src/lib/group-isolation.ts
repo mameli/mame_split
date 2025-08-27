@@ -16,25 +16,32 @@ export async function ensureGroupAccess(
     let currentUserId = userId;
     
     if (!currentUserId) {
-      const authHeader = request.headers.get('authorization');
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return {
-          success: false,
-          error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        };
+      // First check for user ID in headers (set by middleware)
+      const userIdFromHeader = request.headers.get('x-user-id');
+      if (userIdFromHeader) {
+        currentUserId = userIdFromHeader;
+      } else {
+        // Fall back to authorization header with Bearer token
+        const authHeader = request.headers.get('authorization');
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+          return {
+            success: false,
+            error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+          };
+        }
+        
+        const token = authHeader.substring(7);
+        const { data: { user }, error } = await supabase.auth.getUser(token);
+        
+        if (error || !user) {
+          return {
+            success: false,
+            error: NextResponse.json({ error: 'Invalid token' }, { status: 401 })
+          };
+        }
+        
+        currentUserId = user.id;
       }
-      
-      const token = authHeader.substring(7);
-      const { data: { user }, error } = await supabase.auth.getUser(token);
-      
-      if (error || !user) {
-        return {
-          success: false,
-          error: NextResponse.json({ error: 'Invalid token' }, { status: 401 })
-        };
-      }
-      
-      currentUserId = user.id;
     }
 
     // Check if the user is a member of the group

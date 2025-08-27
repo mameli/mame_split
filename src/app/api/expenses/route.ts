@@ -7,7 +7,23 @@ import { isGroupMember } from '@/lib/group-isolation';
 // GET /api/expenses - Fetch all expenses for the current user's groups
 export async function GET(request: NextRequest) {
   try {
-    const user = await authHelpers.getCurrentUser();
+    // Get current user from headers first, then fall back to authHelpers
+    let user;
+    const headers = new Headers(request.headers);
+    const userId = headers.get('x-user-id');
+    const userEmail = headers.get('x-user-email');
+    
+    if (userId && userEmail) {
+      // Create a user object from headers
+      user = {
+        id: userId,
+        email: userEmail,
+        user_metadata: {},
+      };
+    } else {
+      user = await authHelpers.getCurrentUser();
+    }
+    
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -54,7 +70,23 @@ export async function GET(request: NextRequest) {
 // POST /api/expenses - Create a new expense with split logic
 export async function POST(request: NextRequest) {
   try {
-    const user = await authHelpers.getCurrentUser();
+    // Get current user from headers first, then fall back to authHelpers
+    let user;
+    const headers = new Headers(request.headers);
+    const userId = headers.get('x-user-id');
+    const userEmail = headers.get('x-user-email');
+    
+    if (userId && userEmail) {
+      // Create a user object from headers
+      user = {
+        id: userId,
+        email: userEmail,
+        user_metadata: {},
+      };
+    } else {
+      user = await authHelpers.getCurrentUser();
+    }
+    
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
