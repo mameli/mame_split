@@ -73,6 +73,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Authentication required to create groups' }, { status: 401 });
     }
 
+    // Ensure the user exists in our database
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('id')
+      .eq('id', user.id)
+      .single();
+
+    if (!existingUser) {
+      // Create the user in our database if they don't exist
+      const userName = user.user_metadata?.name || user.email?.split('@')[0] || 'Unknown User';
+      const { error: userError } = await supabase
+        .from('users')
+        .insert([
+          {
+            id: user.id,
+            email: user.email,
+            name: userName,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+        ]);
+
+      if (userError) {
+        console.error('Error creating user in database:', userError);
+        return NextResponse.json({ error: 'Failed to create user' }, { status: 500 });
+      }
+    }
+
     const body = await request.json();
     const { name, description } = body;
 
