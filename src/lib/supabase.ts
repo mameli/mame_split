@@ -25,20 +25,16 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 // Server-side Supabase client (for API routes and server components)
 export const createServerSupabaseClient = () => {
-  return createServerClient(
-    supabaseUrl,
-    supabaseAnonKey,
-    {
-      cookies: {
-        getAll() {
-          return [];
-        },
-        setAll() {
-          // No-op for server-side
-        },
+  return createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return [];
       },
-    }
-  );
+      setAll() {
+        // No-op for server-side
+      },
+    },
+  });
 };
 
 // Browser-side Supabase client (for client components)
@@ -47,16 +43,12 @@ export const createBrowserSupabaseClient = () => {
     return createServerSupabaseClient();
   }
 
-  return createBrowserClient(
-    supabaseUrl,
-    supabaseAnonKey,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-      },
-    }
-  );
+  return createBrowserClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  });
 };
 
 // Service role client (for admin operations)
@@ -121,7 +113,10 @@ export const authHelpers = {
 
   // Get current user
   getCurrentUser: async () => {
-    const { data: { user }, error } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
     if (error) {
       throw new Error(`Failed to get current user: ${error.message}`);
     }
@@ -130,7 +125,10 @@ export const authHelpers = {
 
   // Get current session
   getCurrentSession: async () => {
-    const { data: { session }, error } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.getSession();
     if (error) {
       throw new Error(`Failed to get current session: ${error.message}`);
     }
@@ -212,11 +210,7 @@ export const dbHelpers = {
 
   // Generic insert function
   insert: async <T>(table: string, data: T) => {
-    const { data: insertedData, error } = await supabase
-      .from(table)
-      .insert(data)
-      .select()
-      .single();
+    const { data: insertedData, error } = await supabase.from(table).insert(data).select().single();
 
     if (error) {
       throw new Error(`Failed to insert into ${table}: ${error.message}`);
@@ -243,10 +237,7 @@ export const dbHelpers = {
 
   // Generic delete function
   delete: async (table: string, id: string) => {
-    const { error } = await supabase
-      .from(table)
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from(table).delete().eq('id', id);
 
     if (error) {
       throw new Error(`Failed to delete from ${table}: ${error.message}`);
@@ -313,23 +304,23 @@ export const subscriptions = {
 // Error handling
 export const handleSupabaseError = (error: any) => {
   console.error('Supabase error:', error);
-  
+
   if (error.code === 'PGRST116') {
     return 'Resource not found';
   }
-  
+
   if (error.code === 'PGRST301') {
     return 'Row not found';
   }
-  
+
   if (error.code === '23505') {
     return 'Duplicate entry';
   }
-  
+
   if (error.code === '23503') {
     return 'Foreign key constraint violation';
   }
-  
+
   return error.message || 'Unknown error';
 };
 

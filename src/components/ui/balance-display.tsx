@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./card";
-import { Balance } from "@/types";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './card';
+import { Balance } from '@/types';
 
 interface BalanceDisplayProps {
   balances: Balance[];
@@ -14,7 +14,7 @@ export function BalanceDisplay({ balances, groupName }: BalanceDisplayProps) {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'EUR'
+      currency: 'EUR',
     }).format(amount);
   };
 
@@ -30,16 +30,16 @@ export function BalanceDisplay({ balances, groupName }: BalanceDisplayProps) {
         <CardTitle className="text-lg">
           {groupName ? `Balances - ${groupName}` : 'Balances'}
         </CardTitle>
-        <CardDescription>
-          Track who owes what and to whom
-        </CardDescription>
+        <CardDescription>Track who owes what and to whom</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {/* Total Balance */}
         <div className="border-t pt-3">
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between">
             <span className="font-medium">Total Group Balance:</span>
-            <span className={`font-bold ${totalBalance === 0 ? 'text-muted-foreground' : totalBalance > 0 ? 'text-orange-600' : 'text-green-600'}`}>
+            <span
+              className={`font-bold ${totalBalance === 0 ? 'text-muted-foreground' : totalBalance > 0 ? 'text-orange-600' : 'text-green-600'}`}
+            >
               {formatCurrency(totalBalance)}
             </span>
           </div>
@@ -47,14 +47,15 @@ export function BalanceDisplay({ balances, groupName }: BalanceDisplayProps) {
 
         {/* Individual Balances */}
         <div className="space-y-2">
-          {balances.map((balance) => {
+          {balances.map(balance => {
             const status = getBalanceStatus(balance.amount);
             return (
-              <div key={balance.user_id} className="flex justify-between items-center p-2 rounded-lg bg-muted/50">
+              <div
+                key={balance.user_id}
+                className="bg-muted/50 flex items-center justify-between rounded-lg p-2"
+              >
                 <span className="font-medium">User {balance.user_id.slice(0, 8)}...</span>
-                <span className={`font-medium ${status.className}`}>
-                  {status.text}
-                </span>
+                <span className={`font-medium ${status.className}`}>{status.text}</span>
               </div>
             );
           })}
@@ -62,7 +63,7 @@ export function BalanceDisplay({ balances, groupName }: BalanceDisplayProps) {
 
         {/* Empty State */}
         {balances.length === 0 && (
-          <div className="text-center py-6 text-muted-foreground">
+          <div className="text-muted-foreground py-6 text-center">
             No expenses recorded yet. Add expenses to see balances.
           </div>
         )}

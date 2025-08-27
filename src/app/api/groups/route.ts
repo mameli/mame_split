@@ -15,11 +15,13 @@ export async function GET(request: NextRequest) {
     // Fetch groups where the user is a member or creator
     const { data: groups, error } = await supabase
       .from('groups')
-      .select(`
+      .select(
+        `
         *,
         creator:users(name, email),
         members:group_members(count)
-      `)
+      `
+      )
       .or(`creator_id.eq.${user.id},group_members.user_id.eq.${user.id}`)
       .order('created_at', { ascending: false });
 
@@ -32,7 +34,7 @@ export async function GET(request: NextRequest) {
       ...group,
       member_count: group.members?.[0]?.count || 0,
       creator: group.creator,
-      members: group.members
+      members: group.members,
     }));
 
     return NextResponse.json(formattedGroups);
@@ -80,16 +82,16 @@ export async function POST(request: NextRequest) {
     }
 
     // Add the creator as the first member
-    const { error: memberError } = await supabase
-      .from('group_members')
-      .insert([{
+    const { error: memberError } = await supabase.from('group_members').insert([
+      {
         id: crypto.randomUUID(),
         group_id: newGroup.id,
         user_id: user.id,
         name: user.user_metadata?.name || 'Unknown User',
         email: user.email || '',
         joined_at: new Date().toISOString(),
-      }]);
+      },
+    ]);
 
     if (memberError) {
       // If member creation fails, try to clean up the group
@@ -100,11 +102,13 @@ export async function POST(request: NextRequest) {
     // Fetch the complete group with creator info
     const { data: completeGroup, error: fetchError } = await supabase
       .from('groups')
-      .select(`
+      .select(
+        `
         *,
         creator:users(name, email),
         members:group_members(count)
-      `)
+      `
+      )
       .eq('id', newGroup.id)
       .single();
 
@@ -116,12 +120,15 @@ export async function POST(request: NextRequest) {
       ...completeGroup,
       member_count: completeGroup.members?.[0]?.count || 0,
       creator: completeGroup.creator,
-      members: completeGroup.members
+      members: completeGroup.members,
     };
 
     return NextResponse.json(formattedGroup, { status: 201 });
   } catch (error) {
     console.error('Error creating group:', error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to create group' }, { status: 500 });
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to create group' },
+      { status: 500 }
+    );
   }
 }

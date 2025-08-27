@@ -4,10 +4,7 @@ import { validateGroup } from '@/models';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/groups/[id] - Fetch a specific group
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -20,7 +17,8 @@ export async function GET(
     // Fetch the group with related data
     const { data: group, error } = await supabase
       .from('groups')
-      .select(`
+      .select(
+        `
         *,
         creator:users(name, email),
         members:group_members(
@@ -30,7 +28,8 @@ export async function GET(
           email,
           joined_at
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single();
 
@@ -42,9 +41,10 @@ export async function GET(
     }
 
     // Check if user is a member or creator
-    const isMember = group.members?.some((member: any) => member.user_id === user.id) ||
-                    group.creator_id === user.id;
-    
+    const isMember =
+      group.members?.some((member: any) => member.user_id === user.id) ||
+      group.creator_id === user.id;
+
     if (!isMember) {
       return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
@@ -57,10 +57,7 @@ export async function GET(
 }
 
 // PUT /api/groups/[id] - Update a group
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -116,7 +113,8 @@ export async function PUT(
     // Fetch the complete group with related data
     const { data: completeGroup, error: fetchError } = await supabase
       .from('groups')
-      .select(`
+      .select(
+        `
         *,
         creator:users(name, email),
         members:group_members(
@@ -126,7 +124,8 @@ export async function PUT(
           email,
           joined_at
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single();
 
@@ -137,17 +136,17 @@ export async function PUT(
     return NextResponse.json(completeGroup);
   } catch (error) {
     console.error('Error updating group:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to update group' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to update group',
+      },
+      { status: 500 }
+    );
   }
 }
 
 // DELETE /api/groups/[id] - Delete a group
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -173,10 +172,7 @@ export async function DELETE(
     }
 
     // Delete the group (this will cascade to related tables due to foreign key constraints)
-    const { error } = await supabase
-      .from('groups')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('groups').delete().eq('id', id);
 
     if (error) {
       throw new Error(error.message);
@@ -185,8 +181,11 @@ export async function DELETE(
     return NextResponse.json({ message: 'Group deleted successfully' });
   } catch (error) {
     console.error('Error deleting group:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to delete group' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to delete group',
+      },
+      { status: 500 }
+    );
   }
 }

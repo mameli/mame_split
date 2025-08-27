@@ -4,75 +4,122 @@ import { sql } from 'drizzle-orm';
 import { pgTable, text, timestamp, numeric, uuid, index, boolean } from 'drizzle-orm/pg-core';
 
 // Users table for authentication and session isolation
-export const users = pgTable('users', {
-  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  email: text('email').notNull().unique(),
-  name: text('name').notNull(),
-  avatar_url: text('avatar_url'),
-  created_at: timestamp('created_at').defaultNow().notNull(),
-  updated_at: timestamp('updated_at').defaultNow().notNull(),
-}, (table) => ({
-  emailIndex: index('idx_users_email').on(table.email),
-}));
+export const users = pgTable(
+  'users',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    email: text('email').notNull().unique(),
+    name: text('name').notNull(),
+    avatar_url: text('avatar_url'),
+    created_at: timestamp('created_at').defaultNow().notNull(),
+    updated_at: timestamp('updated_at').defaultNow().notNull(),
+  },
+  table => ({
+    emailIndex: index('idx_users_email').on(table.email),
+  })
+);
 
 // Groups table for expense groups
-export const groups = pgTable('groups', {
-  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  name: text('name').notNull(),
-  description: text('description'),
-  creator_id: text('creator_id').notNull().references(() => users.id),
-  created_at: timestamp('created_at').defaultNow().notNull(),
-  updated_at: timestamp('updated_at').defaultNow().notNull(),
-}, (table) => ({
-  creatorIndex: index('idx_groups_creator_id').on(table.creator_id),
-}));
+export const groups = pgTable(
+  'groups',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    name: text('name').notNull(),
+    description: text('description'),
+    creator_id: text('creator_id')
+      .notNull()
+      .references(() => users.id),
+    created_at: timestamp('created_at').defaultNow().notNull(),
+    updated_at: timestamp('updated_at').defaultNow().notNull(),
+  },
+  table => ({
+    creatorIndex: index('idx_groups_creator_id').on(table.creator_id),
+  })
+);
 
 // Group members table for managing group membership
-export const groupMembers = pgTable('group_members', {
-  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  group_id: text('group_id').notNull().references(() => groups.id),
-  user_id: text('user_id').notNull().references(() => users.id),
-  name: text('name').notNull(), // Name at the time of joining for historical accuracy
-  email: text('email').notNull(), // Email at the time of joining
-  joined_at: timestamp('joined_at').defaultNow().notNull(),
-  left_at: timestamp('left_at'),
-}, (table) => ({
-  groupUserIndex: index('idx_group_members_group_user').on(table.group_id, table.user_id),
-  groupIndex: index('idx_group_members_group_id').on(table.group_id),
-  userIndex: index('idx_group_members_user_id').on(table.user_id),
-}));
+export const groupMembers = pgTable(
+  'group_members',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    group_id: text('group_id')
+      .notNull()
+      .references(() => groups.id),
+    user_id: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    name: text('name').notNull(), // Name at the time of joining for historical accuracy
+    email: text('email').notNull(), // Email at the time of joining
+    joined_at: timestamp('joined_at').defaultNow().notNull(),
+    left_at: timestamp('left_at'),
+  },
+  table => ({
+    groupUserIndex: index('idx_group_members_group_user').on(table.group_id, table.user_id),
+    groupIndex: index('idx_group_members_group_id').on(table.group_id),
+    userIndex: index('idx_group_members_user_id').on(table.user_id),
+  })
+);
 
 // Expenses table for individual expense tracking
-export const expenses = pgTable('expenses', {
-  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  title: text('title').notNull(),
-  amount: numeric('amount', { precision: 10, scale: 2 }).notNull(),
-  paid_by_id: text('paid_by_id').notNull().references(() => users.id),
-  group_id: text('group_id').notNull().references(() => groups.id),
-  date: timestamp('date').defaultNow().notNull(),
-  description: text('description'),
-  receipt_url: text('receipt_url'),
-  created_at: timestamp('created_at').defaultNow().notNull(),
-  updated_at: timestamp('updated_at').defaultNow().notNull(),
-}, (table) => ({
-  groupIndex: index('idx_expenses_group_id').on(table.group_id),
-  paidByIndex: index('idx_expenses_paid_by_id').on(table.paid_by_id),
-  dateIndex: index('idx_expenses_date').on(table.date),
-}));
+export const expenses = pgTable(
+  'expenses',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    title: text('title').notNull(),
+    amount: numeric('amount', { precision: 10, scale: 2 }).notNull(),
+    paid_by_id: text('paid_by_id')
+      .notNull()
+      .references(() => users.id),
+    group_id: text('group_id')
+      .notNull()
+      .references(() => groups.id),
+    date: timestamp('date').defaultNow().notNull(),
+    description: text('description'),
+    receipt_url: text('receipt_url'),
+    created_at: timestamp('created_at').defaultNow().notNull(),
+    updated_at: timestamp('updated_at').defaultNow().notNull(),
+  },
+  table => ({
+    groupIndex: index('idx_expenses_group_id').on(table.group_id),
+    paidByIndex: index('idx_expenses_paid_by_id').on(table.paid_by_id),
+    dateIndex: index('idx_expenses_date').on(table.date),
+  })
+);
 
 // Expense splits table for tracking how expenses are divided
-export const expenseSplits = pgTable('expense_splits', {
-  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
-  expense_id: text('expense_id').notNull().references(() => expenses.id),
-  member_id: text('member_id').notNull().references(() => users.id),
-  amount: numeric('amount', { precision: 10, scale: 2 }).notNull(),
-  is_equal_split: boolean('is_equal_split').default(true).notNull(),
-  created_at: timestamp('created_at').defaultNow().notNull(),
-}, (table) => ({
-  expenseIndex: index('idx_expense_splits_expense_id').on(table.expense_id),
-  memberIndex: index('idx_expense_splits_member_id').on(table.member_id),
-  expenseMemberIndex: index('idx_expense_splits_expense_member').on(table.expense_id, table.member_id),
-}));
+export const expenseSplits = pgTable(
+  'expense_splits',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    expense_id: text('expense_id')
+      .notNull()
+      .references(() => expenses.id),
+    member_id: text('member_id')
+      .notNull()
+      .references(() => users.id),
+    amount: numeric('amount', { precision: 10, scale: 2 }).notNull(),
+    is_equal_split: boolean('is_equal_split').default(true).notNull(),
+    created_at: timestamp('created_at').defaultNow().notNull(),
+  },
+  table => ({
+    expenseIndex: index('idx_expense_splits_expense_id').on(table.expense_id),
+    memberIndex: index('idx_expense_splits_member_id').on(table.member_id),
+    expenseMemberIndex: index('idx_expense_splits_expense_member').on(
+      table.expense_id,
+      table.member_id
+    ),
+  })
+);
 
 // Indexes for common queries
 export const indexes = {
@@ -104,7 +151,7 @@ export const views = {
     LEFT JOIN users u ON gm.user_id = u.id
     GROUP BY g.id, g.name, u.id, u.name
   `,
-  
+
   userExpenses: sql`
     CREATE OR REPLACE VIEW user_expenses AS
     SELECT 
@@ -136,7 +183,7 @@ export const triggers = {
     END;
     $$ LANGUAGE plpgsql;
   `,
-  
+
   updateExpensesUpdatedAt: sql`
     CREATE OR REPLACE FUNCTION update_expenses_updated_at()
     RETURNS TRIGGER AS $$
@@ -146,14 +193,14 @@ export const triggers = {
     END;
     $$ LANGUAGE plpgsql;
   `,
-  
+
   enableGroupsTrigger: sql`
     CREATE TRIGGER update_groups_updated_at
     BEFORE UPDATE ON groups
     FOR EACH ROW
     EXECUTE FUNCTION update_groups_updated_at();
   `,
-  
+
   enableExpensesTrigger: sql`
     CREATE TRIGGER update_expenses_updated_at
     BEFORE UPDATE ON expenses
@@ -176,21 +223,21 @@ export const constraints = {
       )
     ))
   `,
-  
+
   // Ensure a user can't be added to the same group twice
   uniqueGroupMember: sql`
     ALTER TABLE group_members 
     ADD CONSTRAINT unique_group_member 
     UNIQUE (group_id, user_id)
   `,
-  
+
   // Ensure expenses have positive amounts
   positiveExpenseAmount: sql`
     ALTER TABLE expenses 
     ADD CONSTRAINT positive_expense_amount 
     CHECK (amount > 0)
   `,
-  
+
   // Ensure expense splits have positive amounts
   positiveSplitAmount: sql`
     ALTER TABLE expense_splits 
@@ -208,7 +255,7 @@ export const seedData = {
     name: 'Developer User',
     created_at: new Date().toISOString(),
   },
-  
+
   // Sample groups
   sampleGroups: [
     {
@@ -226,13 +273,13 @@ export const seedData = {
       created_at: new Date().toISOString(),
     },
   ],
-  
+
   // Sample expenses
   sampleExpenses: [
     {
       id: 'sample-expense-1',
       title: 'Hotel Booking',
-      amount: 200.00,
+      amount: 200.0,
       paid_by_id: 'dev-user-1',
       group_id: 'sample-group-1',
       date: new Date().toISOString(),
@@ -240,7 +287,7 @@ export const seedData = {
     {
       id: 'sample-expense-2',
       title: 'Flight Tickets',
-      amount: 800.00,
+      amount: 800.0,
       paid_by_id: 'dev-user-1',
       group_id: 'sample-group-1',
       date: new Date().toISOString(),
@@ -302,7 +349,7 @@ export const migrations = {
       created_at TIMESTAMP DEFAULT NOW()
     );
   `,
-  
+
   // Drop all tables (for cleanup)
   dropTables: sql`
     DROP TABLE IF EXISTS expense_splits CASCADE;

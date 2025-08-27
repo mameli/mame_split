@@ -44,7 +44,7 @@ export const useAppData = () => {
   const { groups } = useGroups();
   const { expenses } = useExpenses();
   const { user } = useAuth();
-  
+
   return {
     groups,
     expenses,
@@ -57,41 +57,44 @@ export const useAppData = () => {
 export const useGroupExpenses = (groupId?: string) => {
   const { expenses } = useExpenses();
   const { currentGroup } = useCurrentGroup();
-  
+
   const targetGroupId = groupId || currentGroup?.id;
-  const groupExpenses = targetGroupId 
+  const groupExpenses = targetGroupId
     ? expenses.filter(expense => expense.group_id === targetGroupId)
     : [];
-  
+
   return {
     expenses: groupExpenses,
     groupId: targetGroupId,
-    isEmpty: groupExpenses.length === 0
+    isEmpty: groupExpenses.length === 0,
   };
 };
 
 export const useGroupBalances = (groupId?: string) => {
   const { expenses } = useExpenses();
   const { currentGroup } = useCurrentGroup();
-  
+
   const targetGroupId = groupId || currentGroup?.id;
-  
+
   if (!targetGroupId) {
     return { balances: [], totalBalance: 0 };
   }
-  
+
   const groupExpenses = expenses.filter(expense => expense.group_id === targetGroupId);
-  
+
   // Calculate balances per user
   const userBalances = new Map<string, number>();
-  
+
   groupExpenses.forEach(expense => {
     // Each person owes an equal share of the expense
     const sharePerPerson = expense.amount / 2; // Assuming 2 people for now
-    
+
     // The person who paid gets credited the full amount
-    userBalances.set(expense.paid_by_id, (userBalances.get(expense.paid_by_id) || 0) + expense.amount);
-    
+    userBalances.set(
+      expense.paid_by_id,
+      (userBalances.get(expense.paid_by_id) || 0) + expense.amount
+    );
+
     // The other person gets debited their share
     // For simplicity, we'll assume there's always another user
     // In a real app, you'd track all members and their shares
@@ -101,17 +104,17 @@ export const useGroupBalances = (groupId?: string) => {
       userBalances.set(otherUserId, (userBalances.get(otherUserId) || 0) - sharePerPerson);
     }
   });
-  
+
   const balances = Array.from(userBalances.entries()).map(([user_id, amount]) => ({
     user_id,
-    amount
+    amount,
   }));
-  
+
   const totalBalance = balances.reduce((sum, balance) => sum + balance.amount, 0);
-  
+
   return {
     balances,
     totalBalance,
-    isEmpty: balances.length === 0
+    isEmpty: balances.length === 0,
   };
 };

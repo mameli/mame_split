@@ -9,23 +9,29 @@ export async function GET() {
       .select('*', { count: 'exact', head: true });
 
     if (error) {
-      return NextResponse.json({ 
-        success: false, 
-        error: error.message,
-        details: error 
-      }, { status: 500 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+          details: error,
+        },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       message: 'Supabase connection successful',
-      count 
+      count,
     });
   } catch (error) {
-    return NextResponse.json({ 
-      success: false, 
-      error: 'Failed to connect to Supabase',
-      details: error 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'Failed to connect to Supabase',
+        details: error,
+      },
+      { status: 500 }
+    );
   }
 }

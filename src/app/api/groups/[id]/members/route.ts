@@ -4,10 +4,7 @@ import { validateGroupMember } from '@/models';
 import { authHelpers } from '@/lib/supabase';
 
 // POST /api/groups/[id]/members - Add a member to a group
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -79,7 +76,10 @@ export async function POST(
       .single();
 
     if (existingMember) {
-      return NextResponse.json({ error: 'User is already a member of this group' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'User is already a member of this group' },
+        { status: 400 }
+      );
     }
 
     // Add the member to the group
@@ -104,10 +104,12 @@ export async function POST(
     // Fetch the complete member data
     const { data: completeMember, error: fetchError } = await supabase
       .from('group_members')
-      .select(`
+      .select(
+        `
         *,
         user:users(name, email)
-      `)
+      `
+      )
       .eq('id', newMember.id)
       .single();
 
@@ -118,9 +120,12 @@ export async function POST(
     return NextResponse.json(completeMember, { status: 201 });
   } catch (error) {
     console.error('Error adding member:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to add member' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to add member',
+      },
+      { status: 500 }
+    );
   }
 }
 
@@ -172,8 +177,11 @@ export async function DELETE(
     return NextResponse.json({ message: 'Member removed successfully' });
   } catch (error) {
     console.error('Error removing member:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to remove member' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to remove member',
+      },
+      { status: 500 }
+    );
   }
 }

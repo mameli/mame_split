@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./card";
-import { Button } from "./button";
-import { Group } from "@/types";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './card';
+import { Button } from './button';
+import { Group } from '@/types';
 
 interface GroupCardProps {
   group: Group;
@@ -13,31 +13,23 @@ interface GroupCardProps {
 
 export function GroupCard({ group, onEdit, onDelete, onView }: GroupCardProps) {
   return (
-    <Card className="w-full hover:shadow-md transition-shadow">
+    <Card className="w-full transition-shadow hover:shadow-md">
       <CardHeader className="pb-3">
-        <div className="flex justify-between items-start">
+        <div className="flex items-start justify-between">
           <div className="flex-1">
             <CardTitle className="text-lg">{group.name}</CardTitle>
             {group.description && (
               <CardDescription className="mt-1">{group.description}</CardDescription>
             )}
           </div>
-          <div className="flex gap-2 ml-2">
+          <div className="ml-2 flex gap-2">
             {onView && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onView(group)}
-              >
+              <Button variant="outline" size="sm" onClick={() => onView(group)}>
                 View
               </Button>
             )}
             {onEdit && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onEdit(group)}
-              >
+              <Button variant="outline" size="sm" onClick={() => onEdit(group)}>
                 Edit
               </Button>
             )}
@@ -55,7 +47,7 @@ export function GroupCard({ group, onEdit, onDelete, onView }: GroupCardProps) {
         </div>
       </CardHeader>
       <CardContent className="pt-0">
-        <div className="flex justify-between text-sm text-muted-foreground">
+        <div className="text-muted-foreground flex justify-between text-sm">
           <span>Created: {new Date(group.created_at).toLocaleDateString()}</span>
           <span>ID: {group.id.slice(0, 8)}...</span>
         </div>

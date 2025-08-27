@@ -4,10 +4,7 @@ import { validateExpense } from '@/models';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/expenses/[id] - Fetch a specific expense
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -20,7 +17,8 @@ export async function GET(
     // Fetch the expense with related data
     const { data: expense, error } = await supabase
       .from('expenses')
-      .select(`
+      .select(
+        `
         *,
         paid_by:users(name, email),
         group:groups(name),
@@ -30,7 +28,8 @@ export async function GET(
           amount,
           member:users(name, email)
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single();
 
@@ -61,10 +60,7 @@ export async function GET(
 }
 
 // PUT /api/expenses/[id] - Update an expense
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -102,7 +98,7 @@ export async function PUT(
     const { title, amount, date, description } = body;
 
     const updateData: any = {};
-    
+
     // Validate and update title
     if (title !== undefined) {
       if (!title || title.trim() === '') {
@@ -148,7 +144,8 @@ export async function PUT(
     // Fetch the complete expense with related data
     const { data: completeExpense, error: fetchError } = await supabase
       .from('expenses')
-      .select(`
+      .select(
+        `
         *,
         paid_by:users(name, email),
         group:groups(name),
@@ -158,7 +155,8 @@ export async function PUT(
           amount,
           member:users(name, email)
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single();
 
@@ -169,17 +167,17 @@ export async function PUT(
     return NextResponse.json(completeExpense);
   } catch (error) {
     console.error('Error updating expense:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to update expense' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to update expense',
+      },
+      { status: 500 }
+    );
   }
 }
 
 // DELETE /api/expenses/[id] - Delete an expense
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -214,10 +212,7 @@ export async function DELETE(
     }
 
     // Delete the expense (this will cascade to expense_splits due to foreign key constraints)
-    const { error } = await supabase
-      .from('expenses')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('expenses').delete().eq('id', id);
 
     if (error) {
       throw new Error(error.message);
@@ -226,8 +221,11 @@ export async function DELETE(
     return NextResponse.json({ message: 'Expense deleted successfully' });
   } catch (error) {
     console.error('Error deleting expense:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to delete expense' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to delete expense',
+      },
+      { status: 500 }
+    );
   }
 }

@@ -3,10 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { authHelpers } from '@/lib/supabase';
 
 // PUT /api/expenses/[id]/splits - Update expense splits (for custom splits)
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
 
@@ -60,14 +57,20 @@ export async function PUT(
     // Validate splits
     let totalSplitAmount = 0;
     const validMemberIds = groupMembers.map(m => m.user_id);
-    
+
     for (const split of splits) {
       if (!split.member_id || !split.amount) {
-        return NextResponse.json({ error: 'Each split must have member_id and amount' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Each split must have member_id and amount' },
+          { status: 400 }
+        );
       }
 
       if (!validMemberIds.includes(split.member_id)) {
-        return NextResponse.json({ error: `Invalid member ID: ${split.member_id}` }, { status: 400 });
+        return NextResponse.json(
+          { error: `Invalid member ID: ${split.member_id}` },
+          { status: 400 }
+        );
       }
 
       totalSplitAmount += split.amount;
@@ -75,9 +78,12 @@ export async function PUT(
 
     // Verify splits add up to the expense amount
     if (Math.abs(totalSplitAmount - existingExpense.amount) > 0.01) {
-      return NextResponse.json({ 
-        error: `Split amounts must equal the expense amount (${existingExpense.amount})` 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: `Split amounts must equal the expense amount (${existingExpense.amount})`,
+        },
+        { status: 400 }
+      );
     }
 
     // Delete existing splits
@@ -99,9 +105,7 @@ export async function PUT(
       is_equal_split: false,
     }));
 
-    const { error: insertError } = await supabase
-      .from('expense_splits')
-      .insert(splitsToInsert);
+    const { error: insertError } = await supabase.from('expense_splits').insert(splitsToInsert);
 
     if (insertError) {
       throw new Error('Failed to create new splits');
@@ -110,7 +114,8 @@ export async function PUT(
     // Fetch the complete expense with updated splits
     const { data: completeExpense, error: fetchError } = await supabase
       .from('expenses')
-      .select(`
+      .select(
+        `
         *,
         paid_by:users(name, email),
         group:groups(name),
@@ -120,7 +125,8 @@ export async function PUT(
           amount,
           member:users(name, email)
         )
-      `)
+      `
+      )
       .eq('id', id)
       .single();
 
@@ -131,8 +137,11 @@ export async function PUT(
     return NextResponse.json(completeExpense);
   } catch (error) {
     console.error('Error updating expense splits:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to update expense splits' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to update expense splits',
+      },
+      { status: 500 }
+    );
   }
 }

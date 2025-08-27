@@ -62,19 +62,19 @@ interface UIState {
 export const useAuthStore = create<AuthState>()(
   devtools(
     persist(
-      (set) => ({
+      set => ({
         user: null,
         isAuthenticated: false,
         isLoading: false,
         error: null,
-        login: (user) => set({ user, isAuthenticated: true, error: null }),
+        login: user => set({ user, isAuthenticated: true, error: null }),
         logout: () => set({ user: null, isAuthenticated: false, error: null }),
-        setLoading: (loading) => set({ isLoading: loading }),
-        setError: (error) => set({ error }),
+        setLoading: loading => set({ isLoading: loading }),
+        setError: error => set({ error }),
       }),
       {
         name: 'auth-storage',
-        partialize: (state) => ({
+        partialize: state => ({
           user: state.user,
           isAuthenticated: state.isAuthenticated,
         }),
@@ -85,83 +85,92 @@ export const useAuthStore = create<AuthState>()(
 
 // Group Store
 export const useGroupStore = create<GroupState>()(
-  devtools((set) => ({
+  devtools(set => ({
     groups: [],
     currentGroup: null,
     isLoading: false,
     error: null,
-    setGroups: (groups) => set({ groups, error: null }),
-    setCurrentGroup: (group) => set({ currentGroup: group, error: null }),
-    addGroup: (group) => set((state) => ({ 
-      groups: [...state.groups, group], 
-      error: null 
-    })),
-    updateGroup: (groupId, updates) => set((state) => ({
-      groups: state.groups.map(group =>
-        group.id === groupId ? { ...group, ...updates } : group
-      ),
-      currentGroup: state.currentGroup?.id === groupId 
-        ? { ...state.currentGroup, ...updates }
-        : state.currentGroup,
-      error: null
-    })),
-    removeGroup: (groupId) => set((state) => ({
-      groups: state.groups.filter(group => group.id !== groupId),
-      currentGroup: state.currentGroup?.id === groupId ? null : state.currentGroup,
-      error: null
-    })),
-    setLoading: (loading) => set({ isLoading: loading }),
-    setError: (error) => set({ error }),
+    setGroups: groups => set({ groups, error: null }),
+    setCurrentGroup: group => set({ currentGroup: group, error: null }),
+    addGroup: group =>
+      set(state => ({
+        groups: [...state.groups, group],
+        error: null,
+      })),
+    updateGroup: (groupId, updates) =>
+      set(state => ({
+        groups: state.groups.map(group =>
+          group.id === groupId ? { ...group, ...updates } : group
+        ),
+        currentGroup:
+          state.currentGroup?.id === groupId
+            ? { ...state.currentGroup, ...updates }
+            : state.currentGroup,
+        error: null,
+      })),
+    removeGroup: groupId =>
+      set(state => ({
+        groups: state.groups.filter(group => group.id !== groupId),
+        currentGroup: state.currentGroup?.id === groupId ? null : state.currentGroup,
+        error: null,
+      })),
+    setLoading: loading => set({ isLoading: loading }),
+    setError: error => set({ error }),
   }))
 );
 
 // Expense Store
 export const useExpenseStore = create<ExpenseState>()(
-  devtools((set) => ({
+  devtools(set => ({
     expenses: [],
     isLoading: false,
     error: null,
-    setExpenses: (expenses) => set({ expenses, error: null }),
-    addExpense: (expense) => set((state) => ({ 
-      expenses: [...state.expenses, expense], 
-      error: null 
-    })),
-    updateExpense: (expenseId, updates) => set((state) => ({
-      expenses: state.expenses.map(expense =>
-        expense.id === expenseId ? { ...expense, ...updates } : expense
-      ),
-      error: null
-    })),
-    removeExpense: (expenseId) => set((state) => ({
-      expenses: state.expenses.filter(expense => expense.id !== expenseId),
-      error: null
-    })),
-    setLoading: (loading) => set({ isLoading: loading }),
-    setError: (error) => set({ error }),
+    setExpenses: expenses => set({ expenses, error: null }),
+    addExpense: expense =>
+      set(state => ({
+        expenses: [...state.expenses, expense],
+        error: null,
+      })),
+    updateExpense: (expenseId, updates) =>
+      set(state => ({
+        expenses: state.expenses.map(expense =>
+          expense.id === expenseId ? { ...expense, ...updates } : expense
+        ),
+        error: null,
+      })),
+    removeExpense: expenseId =>
+      set(state => ({
+        expenses: state.expenses.filter(expense => expense.id !== expenseId),
+        error: null,
+      })),
+    setLoading: loading => set({ isLoading: loading }),
+    setError: error => set({ error }),
   }))
 );
 
 // UI Store
 export const useUIStore = create<UIState>()(
-  devtools((set) => ({
+  devtools(set => ({
     sidebarOpen: false,
     loadingOverlay: false,
     notifications: [],
-    toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-    setLoadingOverlay: (loading) => set({ loadingOverlay: loading }),
-    addNotification: (notification) => set((state) => ({
-      notifications: [
-        ...state.notifications,
-        {
-          ...notification,
-          id: Date.now().toString(),
-          timestamp: new Date(),
-        },
-      ],
-    })),
-    removeNotification: (id) => set((state) => ({
-      notifications: state.notifications.filter(n => n.id !== id),
-    })),
+    toggleSidebar: () => set(state => ({ sidebarOpen: !state.sidebarOpen })),
+    setLoadingOverlay: loading => set({ loadingOverlay: loading }),
+    addNotification: notification =>
+      set(state => ({
+        notifications: [
+          ...state.notifications,
+          {
+            ...notification,
+            id: Date.now().toString(),
+            timestamp: new Date(),
+          },
+        ],
+      })),
+    removeNotification: id =>
+      set(state => ({
+        notifications: state.notifications.filter(n => n.id !== id),
+      })),
     clearNotifications: () => set({ notifications: [] }),
   }))
 );

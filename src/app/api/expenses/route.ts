@@ -15,9 +15,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const groupId = searchParams.get('groupId');
 
-    let query = supabase
-      .from('expenses')
-      .select(`
+    let query = supabase.from('expenses').select(`
         *,
         paid_by:users(name, email),
         group:groups(name),
@@ -86,13 +84,24 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { title, amount, group_id, date, description, split_type = 'equal', custom_splits } = body;
+    const {
+      title,
+      amount,
+      group_id,
+      date,
+      description,
+      split_type = 'equal',
+      custom_splits,
+    } = body;
 
     // Validate input
     if (!title || !amount || !group_id) {
-      return NextResponse.json({ 
-        error: 'Title, amount, and group_id are required' 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: 'Title, amount, and group_id are required',
+        },
+        { status: 400 }
+      );
     }
 
     if (!date || isNaN(new Date(date).getTime())) {
@@ -186,9 +195,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Insert all splits
-    const { error: splitsError } = await supabase
-      .from('expense_splits')
-      .insert(splitsToInsert);
+    const { error: splitsError } = await supabase.from('expense_splits').insert(splitsToInsert);
 
     if (splitsError) {
       // If splits fail, try to clean up the expense
@@ -199,7 +206,8 @@ export async function POST(request: NextRequest) {
     // Fetch the complete expense with related data
     const { data: completeExpense, error: fetchError } = await supabase
       .from('expenses')
-      .select(`
+      .select(
+        `
         *,
         paid_by:users(name, email),
         group:groups(name),
@@ -209,7 +217,8 @@ export async function POST(request: NextRequest) {
           amount,
           member:users(name, email)
         )
-      `)
+      `
+      )
       .eq('id', newExpense.id)
       .single();
 
@@ -220,8 +229,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(completeExpense, { status: 201 });
   } catch (error) {
     console.error('Error creating expense:', error);
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : 'Failed to create expense' 
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: error instanceof Error ? error.message : 'Failed to create expense',
+      },
+      { status: 500 }
+    );
   }
 }
