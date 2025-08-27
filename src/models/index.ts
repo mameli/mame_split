@@ -173,7 +173,7 @@ export function calculateGroupBalances(expenses: Expense[], members: GroupMember
   });
 
   const balances = Array.from(userBalances.entries())
-    .filter(([_, amount]) => amount !== 0) // Only show users with non-zero balances
+    .filter(([, amount]) => amount !== 0) // Only show users with non-zero balances
     .map(([user_id, amount]) => ({ user_id, amount }));
 
   const totalBalance = balances.reduce((sum, balance) => sum + balance.amount, 0);

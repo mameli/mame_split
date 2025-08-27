@@ -4,7 +4,7 @@ import { validateGroup } from '@/models';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/groups - Fetch all groups for the current user
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get current user
     const user = await authHelpers.getCurrentUser();

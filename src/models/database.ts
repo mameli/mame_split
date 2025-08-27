@@ -1,7 +1,7 @@
 // Database schema definitions for Supabase and Drizzle ORM
 
 import { sql } from 'drizzle-orm';
-import { pgTable, text, timestamp, numeric, uuid, index, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, numeric, index, boolean } from 'drizzle-orm/pg-core';
 
 // Users table for authentication and session isolation
 export const users = pgTable(

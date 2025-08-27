@@ -84,15 +84,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const {
-      title,
-      amount,
-      group_id,
-      date,
-      description,
-      split_type = 'equal',
-      custom_splits,
-    } = body;
+    const { title, amount, group_id, date, split_type = 'equal', custom_splits } = body;
 
     // Validate input
     if (!title || !amount || !group_id) {

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { validateGroup } from '@/models';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/groups/[id] - Fetch a specific group
@@ -42,7 +41,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
     // Check if user is a member or creator
     const isMember =
-      group.members?.some((member: any) => member.user_id === user.id) ||
+      group.members?.some((member: { user_id: string }) => member.user_id === user.id) ||
       group.creator_id === user.id;
 
     if (!isMember) {
@@ -86,7 +85,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const { name, description } = body;
 
     // Validate input
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
     if (name !== undefined) {
       if (!name || name.trim() === '') {
         return NextResponse.json({ error: 'Group name cannot be empty' }, { status: 400 });
@@ -99,12 +98,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     // Update the group
-    const { data: updatedGroup, error } = await supabase
-      .from('groups')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single();
+    const { error } = await supabase.from('groups').update(updateData).eq('id', id);
 
     if (error) {
       throw new Error(error.message);

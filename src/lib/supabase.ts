@@ -156,9 +156,9 @@ export const dbHelpers = {
     table: string,
     options: {
       select?: string;
-      eq?: Record<string, any>;
-      gt?: Record<string, any>;
-      lt?: Record<string, any>;
+      eq?: Record<string, unknown>;
+      gt?: Record<string, unknown>;
+      lt?: Record<string, unknown>;
       order?: string;
       limit?: number;
       offset?: number;
@@ -250,7 +250,7 @@ export const dbHelpers = {
 // Real-time subscriptions
 export const subscriptions = {
   // Subscribe to group changes
-  subscribeToGroup: (groupId: string, callback: (payload: any) => void) => {
+  subscribeToGroup: (groupId: string, callback: (payload: unknown) => void) => {
     return supabase
       .channel(`group-${groupId}`)
       .on(
@@ -267,7 +267,7 @@ export const subscriptions = {
   },
 
   // Subscribe to expense changes
-  subscribeToExpenses: (groupId: string, callback: (payload: any) => void) => {
+  subscribeToExpenses: (groupId: string, callback: (payload: unknown) => void) => {
     return supabase
       .channel(`expenses-${groupId}`)
       .on(
@@ -284,7 +284,7 @@ export const subscriptions = {
   },
 
   // Subscribe to group member changes
-  subscribeToGroupMembers: (groupId: string, callback: (payload: any) => void) => {
+  subscribeToGroupMembers: (groupId: string, callback: (payload: unknown) => void) => {
     return supabase
       .channel(`group-members-${groupId}`)
       .on(
@@ -302,26 +302,28 @@ export const subscriptions = {
 };
 
 // Error handling
-export const handleSupabaseError = (error: any) => {
+export const handleSupabaseError = (error: unknown) => {
   console.error('Supabase error:', error);
 
-  if (error.code === 'PGRST116') {
-    return 'Resource not found';
+  // Type guard to check if error has the expected Supabase error structure
+  if (error && typeof error === 'object' && 'code' in error) {
+    const supabaseError = error as { code: string; message?: string };
+
+    switch (supabaseError.code) {
+      case 'PGRST116':
+        return 'Resource not found';
+      case 'PGRST301':
+        return 'Row not found';
+      case '23505':
+        return 'Duplicate entry';
+      case '23503':
+        return 'Foreign key constraint violation';
+      default:
+        return supabaseError.message || 'Unknown error';
+    }
   }
 
-  if (error.code === 'PGRST301') {
-    return 'Row not found';
-  }
-
-  if (error.code === '23505') {
-    return 'Duplicate entry';
-  }
-
-  if (error.code === '23503') {
-    return 'Foreign key constraint violation';
-  }
-
-  return error.message || 'Unknown error';
+  return 'Unknown error';
 };
 
 // Utility functions

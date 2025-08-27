@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { validateExpense } from '@/models';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/expenses/[id] - Fetch a specific expense
@@ -97,7 +96,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const body = await request.json();
     const { title, amount, date, description } = body;
 
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
 
     // Validate and update title
     if (title !== undefined) {
@@ -130,12 +129,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     // Update the expense
-    const { data: updatedExpense, error } = await supabase
-      .from('expenses')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single();
+    const { error } = await supabase.from('expenses').update(updateData).eq('id', id);
 
     if (error) {
       throw new Error(error.message);
