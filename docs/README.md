@@ -10,7 +10,7 @@ docs/
 ├── user-flow-diagram.md        # Comprehensive user flow with Mermaid diagrams
 ├── mermaid-diagram.puml        # PlantUML sequence diagram
 ├── flow-diagrams.md            # Collection of flow diagrams and usage guide
-└── technical-specifications/   # Additional technical documentation (to be created)
+└── technical-specifications/   # Additional technical documentation
 ```
 
 ## 🎯 Quick Navigation
@@ -33,8 +33,8 @@ docs/
 ### 1. Main User Flow Diagram
 - **File**: `user-flow-diagram.md`
 - **Format**: Mermaid diagrams in Markdown
-- **Coverage**: Complete user journey from authentication to settlement
-- **Features**: 
+- **Coverage**: Complete user journey from authentication to core features
+- **Features**:
   - Tech stack integration
   - Error handling and loading states
   - Responsive design considerations
@@ -114,7 +114,7 @@ The documentation shows how all technologies work together:
 ### Phase 3: Main Implementation
 - Dashboard and group management
 - Expense handling and splitting logic
-- Settlement and balance calculations
+- Balance calculations
 
 ### Phase 4: Testing & Optimization
 - Unit and integration testing
@@ -286,6 +286,7 @@ src/
 - ✅ Implementation guidelines
 - ✅ Responsive design considerations
 - ✅ Security and privacy guidelines
+- ✅ Core database schema and API design
 
 ### Future Enhancements
 - 🔄 Interactive diagram previews

@@ -1,10 +1,10 @@
 # Mame Split
 
-A simple Splitwise-like application built with Next.js 15, TypeScript, Tailwind CSS, and Supabase.
+A Splitwise-like application built with Next.js 15, TypeScript, Tailwind CSS, and Supabase.
 
 ## Project Overview
 
-This is a progressive development project focused on creating a minimal expense splitting application. The app will be developed in phases, starting with basic setup and gradually adding features.
+This is a progressive development project focused on creating a core expense splitting application. The app will be developed in phases, starting with basic setup and gradually adding essential features.
 
 ## Tech Stack
 
@@ -16,7 +16,7 @@ This is a progressive development project focused on creating a minimal expense 
 - **Database**: Supabase (PostgreSQL)
 - **ORM**: Drizzle ORM
 - **Form Validation**: Zod + React Hook Form
-- **Authentication**: Supabase Auth (simple implementation)
+- **Authentication**: Supabase Auth (session isolation only)
 
 ## Development Phases
 
@@ -54,17 +54,18 @@ This is a progressive development project focused on creating a minimal expense 
 
 ### Core Functionality
 - **Group Management**: Create groups (e.g., "Trip to Japan")
-- **Member Management**: Add members to groups
+- **Member Management**: Add members to groups with name/email
 - **Expense Tracking**: Add expenses with equal/custom split (e.g., €10 split 5/5 or 7/3)
-- **Balance Display**: View totals and debts/credits
+- **Balance Display**: View totals and calculate debts/credits
 - **Group Isolation**: Complete separation between different groups
 
 ### Technical Requirements
 - Single-user application (no notifications/emails)
 - Progressive development approach
-- Focus on simplicity and iterative implementation
+- Focus on core functionality and iterative implementation
 - Clean separation of concerns
 - Type-safe development with TypeScript
+- Session-based authentication only
 
 ## Getting Started
 
@@ -130,12 +131,12 @@ This project follows an incremental development approach:
 
 ## Authentication
 
-The application uses Supabase Auth for simple user authentication:
+The application uses Supabase Auth for session isolation:
 
 - **User Registration/Login**: Email/password authentication
 - **Session Management**: JWT-based sessions with automatic refresh
 - **Protected Routes**: Middleware to protect authenticated routes
-- **Simple Implementation**: Basic auth without complex flows
+- **Session Isolation**: Authentication for user data separation only
 
 ### Auth Setup
 1. Configure Supabase Auth in your project dashboard
@@ -151,11 +152,12 @@ The application uses Supabase Auth for simple user authentication:
 
 ## Database Schema
 
-The application will use the following main tables:
+The application uses the following core tables:
 
-- `groups` - Expense groups (name, description, created_at)
-- `group_members` - Group members (name, email, group_id)
-- `expenses` - Individual expenses (title, amount, paid_by, group_id, date)
+- `users` - User accounts for session isolation
+- `groups` - Expense groups (name, description, creator_id, created_at)
+- `group_members` - Group members (name, email, group_id, joined_at)
+- `expenses` - Individual expenses (title, amount, paid_by_id, group_id, date)
 - `expense_splits` - How expenses are split between members (expense_id, member_id, amount)
 
 ## Contributing

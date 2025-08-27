@@ -1,6 +1,6 @@
 # Database Schema - Mame Split Application
 
-This document outlines the simplified database schema for the Mame Split expense tracking application using Drizzle ORM with PostgreSQL via Supabase.
+This document outlines the database schema for the Mame Split expense tracking application using Drizzle ORM with PostgreSQL via Supabase.
 
 ## 📊 Database Overview
 
@@ -12,8 +12,8 @@ This document outlines the simplified database schema for the Mame Split expense
 ### Key Design Principles
 - **User Authentication**: Only for session isolation between users
 - **Group Members**: Non-authenticated users can be added to groups with name/email
-- **Simplified Model**: 5 tables instead of 6, removing complex settlements
-- **Essential Features**: Groups, expenses, splits, and balances only
+- **Essential Model**: 5 tables focused on core functionality
+- **Core Features**: Groups, expenses, splits, and balances only
 
 ### Connection Configuration
 ```typescript
@@ -230,8 +230,8 @@ CREATE INDEX idx_expense_splits_member_expense ON expense_splits(member_id, expe
 ```
 
 ### Note on Indexes
-- Removed 64% of indexes (from 14 to 5 essential ones)
-- No full-text search indexes (not needed for simple app)
+- Essential indexes for core operations (5 indexes)
+- No full-text search indexes (not needed for core app)
 - Focus on core query patterns: group filtering, expense listing, balance calculations
 
 ## 🔄 Database Views (Simplified)
@@ -276,9 +276,9 @@ CREATE INDEX idx_group_balances_group_member ON group_balances(group_id, member_
 ```
 
 ### Note on Views
-- Simplified balance calculation using single `amount` field
-- Removed complex settlement calculations
-- Focus on essential balance tracking only
+- Balance calculation using single `amount` field
+- Core balance tracking without complex settlements
+- Focus on essential balance calculations only
 
 ## 🛠️ Database Migrations
 
@@ -333,7 +333,7 @@ npx drizzle-kit migrate
 npx drizzle-kit migrate:reset
 ```
 
-## 🔒 Database Security (Simplified)
+## 🔒 Database Security
 
 ### Row Level Security (RLS)
 ```sql
@@ -368,7 +368,7 @@ CREATE POLICY "Users can create expenses in their groups" ON expenses
     )
   );
 
--- Note: Removed complex membership policies since members don't need to be authenticated
+-- Note: Membership policies simplified since members don't need to be authenticated
 -- Group members are added by group creators and don't need their own authentication
 ```typescript
 // lib/auth.ts

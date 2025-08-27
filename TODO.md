@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Create a simple Splitwise-like application with Next.js 15, TypeScript, Supabase, and Drizzle ORM. Focus on progressive development in phases.
+Create a Splitwise-like application with Next.js 15, TypeScript, Supabase, and Drizzle ORM. Focus on progressive development in phases with core functionality only.
 
 ## Tech Stack
 
@@ -13,7 +13,7 @@ Create a simple Splitwise-like application with Next.js 15, TypeScript, Supabase
 - **Database**: Supabase (PostgreSQL)
 - **ORM**: Drizzle ORM
 - **Form Validation**: Zod + React Hook Form
-- **Authentication**: Supabase Auth (simple implementation)
+- **Authentication**: Supabase Auth (session isolation only)
 
 ## Development Phases
 
@@ -66,10 +66,11 @@ Create a simple Splitwise-like application with Next.js 15, TypeScript, Supabase
 
 ## Database Schema
 
-### Tables needed:
-- `groups` - Expense groups (id, name, description, created_at)
-- `group_members` - Group members (id, name, email, group_id)
-- `expenses` - Individual expenses (id, title, amount, paid_by, group_id, date)
+### Core Tables:
+- `users` - User accounts for session isolation
+- `groups` - Expense groups (id, name, description, creator_id, created_at)
+- `group_members` - Group members (id, name, email, group_id, joined_at)
+- `expenses` - Individual expenses (id, title, amount, paid_by_id, group_id, date)
 - `expense_splits` - How expenses are split between members (id, expense_id, member_id, amount)
 
 ## Development Approach
@@ -165,7 +166,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 
 ## Authentication Implementation Notes
 
-### Simple Supabase Auth Setup
+### Supabase Auth Setup
 1. **Install Dependencies**: `@supabase/auth-helpers-nextjs`
 2. **Create Auth Components**: Login and register forms
 3. **Set up Auth Provider**: Configure Supabase Auth provider
@@ -175,7 +176,6 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 ### Key Auth Features to Implement
 - [ ] Email/password registration
 - [ ] Email/password login
-- [ ] Password reset (optional)
 - [ ] Session persistence
 - [ ] Protected route middleware
 - [ ] User logout functionality
