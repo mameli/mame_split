@@ -26,23 +26,34 @@ export default function LoginPage() {
     setError(null);
 
     try {
+      console.log('🔍 DEBUG: Starting login with email:', email);
       const { data, error } = await authHelpers.signIn(email, password);
       
       if (error) {
+        console.error('🔍 DEBUG: Login error:', error);
         throw error;
       }
 
+      console.log('🔍 DEBUG: Login successful, data:', data);
+      console.log('🔍 DEBUG: User data:', data.user);
+
       // Update auth store
-      login({
+      const userData = {
         id: data.user!.id,
         email: data.user!.email!,
         name: data.user!.user_metadata?.name || data.user!.email!.split('@')[0],
-      });
+      };
+      console.log('🔍 DEBUG: About to update auth store with:', userData);
+      login(userData);
+      console.log('🔍 DEBUG: Auth store updated, redirecting to /');
 
-      // Redirect to dashboard
-      router.push('/');
+      // Redirect to dashboard with a small delay to ensure state is updated
+      setTimeout(() => {
+        console.log('🔍 DEBUG: Actually executing redirect to /');
+        router.push('/');
+      }, 100);
     } catch (err) {
-      console.error('Login error:', err);
+      console.error('🔍 DEBUG: Login error:', err);
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
       setLoading(false);

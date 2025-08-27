@@ -14,10 +14,18 @@ export default function Home() {
 
   // Check if user is authenticated on mount
   useEffect(() => {
+    console.log('🔍 DEBUG: Main Page auth check starting');
+    console.log('🔍 DEBUG: Current isAuthenticated state:', isAuthenticated);
+    console.log('🔍 DEBUG: Current user in store:', user);
+    
     const checkAuth = async () => {
       try {
+        console.log('🔍 DEBUG: Calling authHelpers.getCurrentUser()');
         const currentUser = await authHelpers.getCurrentUser();
+        console.log('🔍 DEBUG: getCurrentUser result:', currentUser);
+        
         if (currentUser) {
+          console.log('🔍 DEBUG: User found, updating auth store');
           // Update auth store with current user
           login({
             id: currentUser.id,
@@ -25,17 +33,22 @@ export default function Home() {
             name: currentUser.user_metadata?.name || currentUser.email!.split('@')[0],
           });
         } else if (isAuthenticated) {
+          console.log('🔍 DEBUG: No user but store says authenticated - redirecting to login');
           // User is not authenticated but store says they are - clear state
           router.push('/auth/login');
         }
       } catch (error) {
-        console.error('Auth check failed:', error);
+        console.error('🔍 DEBUG: Auth check failed:', error);
+        console.log('🔍 DEBUG: Redirecting to login due to error');
         router.push('/auth/login');
       }
     };
 
     if (!isAuthenticated) {
+      console.log('🔍 DEBUG: Not authenticated, running auth check');
       checkAuth();
+    } else {
+      console.log('🔍 DEBUG: Already authenticated, skipping auth check');
     }
   }, [isAuthenticated, login, router]);
 
