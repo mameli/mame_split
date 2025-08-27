@@ -8,9 +8,17 @@ import { getUserGroups } from '@/lib/group-isolation';
 export async function GET() {
   try {
     // Get current user
-    const user = await authHelpers.getCurrentUser();
+    let user;
+    try {
+      user = await authHelpers.getCurrentUser();
+    } catch (error) {
+      console.log('🔍 DEBUG: No authenticated user found, returning empty groups array');
+      // Return empty groups array if user is not authenticated
+      return NextResponse.json([]);
+    }
+    
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json([]);
     }
 
     // Use the getUserGroups utility function for better isolation
@@ -27,9 +35,16 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     // Get current user
-    const user = await authHelpers.getCurrentUser();
+    let user;
+    try {
+      user = await authHelpers.getCurrentUser();
+    } catch (error) {
+      console.log('🔍 DEBUG: No authenticated user found, cannot create group');
+      return NextResponse.json({ error: 'Authentication required to create groups' }, { status: 401 });
+    }
+    
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Authentication required to create groups' }, { status: 401 });
     }
 
     const body = await request.json();

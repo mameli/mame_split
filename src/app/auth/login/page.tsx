@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuthStore } from '@/stores';
-import { authHelpers } from '@/lib/supabase';
+import { createBrowserSupabaseClient, authHelpers } from '@/lib/supabase';
 import { Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
@@ -47,11 +47,10 @@ export default function LoginPage() {
       login(userData);
       console.log('🔍 DEBUG: Auth store updated, redirecting to /');
 
-      // Redirect to dashboard with a small delay to ensure state is updated
-      setTimeout(() => {
-        console.log('🔍 DEBUG: Actually executing redirect to /');
-        router.push('/');
-      }, 100);
+      // Redirect to dashboard
+      console.log('🔍 DEBUG: Actually executing redirect to /');
+      router.push('/');
+      router.refresh(); // Force a refresh to ensure the new state is recognized
     } catch (err) {
       console.error('🔍 DEBUG: Login error:', err);
       setError(err instanceof Error ? err.message : 'Login failed');

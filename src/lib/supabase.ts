@@ -95,7 +95,10 @@ export const tables = {
 export const authHelpers = {
   // Sign up new user
   signUp: async (email: string, password: string, name: string) => {
-    const { data, error } = await getSupabaseClient().auth.signUp({
+    const supabaseClient = typeof window === 'undefined'
+      ? getSupabaseClient()
+      : createBrowserSupabaseClient();
+    const { data, error } = await supabaseClient.auth.signUp({
       email,
       password,
       options: {
@@ -114,7 +117,10 @@ export const authHelpers = {
 
   // Sign in user
   signIn: async (email: string, password: string) => {
-    const { data, error } = await getSupabaseClient().auth.signInWithPassword({
+    const supabaseClient = typeof window === 'undefined'
+      ? getSupabaseClient()
+      : createBrowserSupabaseClient();
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
       email,
       password,
     });
@@ -128,7 +134,10 @@ export const authHelpers = {
 
   // Sign out user
   signOut: async () => {
-    const { error } = await getSupabaseClient().auth.signOut();
+    const supabaseClient = typeof window === 'undefined'
+      ? getSupabaseClient()
+      : createBrowserSupabaseClient();
+    const { error } = await supabaseClient.auth.signOut();
     if (error) {
       throw new Error(`Sign out failed: ${error.message}`);
     }
@@ -136,10 +145,13 @@ export const authHelpers = {
 
   // Get current user
   getCurrentUser: async () => {
+    const supabaseClient = typeof window === 'undefined'
+      ? getSupabaseClient()
+      : createBrowserSupabaseClient();
     const {
       data: { user },
       error,
-    } = await getSupabaseClient().auth.getUser();
+    } = await supabaseClient.auth.getUser();
     if (error) {
       throw new Error(`Failed to get current user: ${error.message}`);
     }
