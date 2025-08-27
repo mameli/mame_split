@@ -1,0 +1,210 @@
+@startuml Mame Split User Flow
+
+!theme plain
+skinparam backgroundColor white
+skinparam handwritten false
+
+title Mame Split Application - User Flow Diagram
+
+legend right
+  <b>Legend</b>
+  = User Action
+  > System Response
+  # Error State
+  ~ Loading State
+  () Decision Point
+endlegend
+
+== Authentication Phase ==
+
+start
+
+:Landing Page;
+note right
+  App Logo
+  Tagline
+  CTA Buttons
+end note
+
+:User clicks Login/Register;
+
+if (Authenticated?) then (No)
+  >Show Auth Form
+  :User submits credentials;
+  #Invalid credentials?
+  if (Yes) then (Yes)
+    ~Show error message~
+    :User tries again;
+  else (No)
+    >Validate with Supabase
+    :Create session;
+    :Redirect to Dashboard;
+  endif
+else (Yes)
+  :Redirect to Dashboard;
+endif
+
+== Dashboard Phase ==
+
+:Dashboard loads;
+note right
+  Quick Stats
+  Groups Grid
+  Action Buttons
+end note
+
+:User views groups;
+
+if (Group Selected?) then (No)
+  :User clicks Create New Group;
+  >Show Group Creation Form;
+  :User submits group data;
+  >Save to database;
+  :Refresh groups list;
+  :Return to Dashboard;
+else (Yes)
+  :User clicks on group;
+  >Navigate to Group Detail;
+endif
+
+== Group Management Phase ==
+
+:Group Detail Page;
+note right
+  Group Header
+  Members Section
+  Expense Summary
+  Navigation Tabs
+end note
+
+:User navigates to different tabs;
+
+:Expenses Tab;
+note right
+  Expense List
+  Add Expense Button
+  Filter Options
+end note
+
+:User clicks Add Expense;
+
+== Expense Management Phase ==
+
+:Add Expense Form;
+note right
+  Title Input
+  Amount Input
+  Date Picker
+  Paid By Selector
+  Split Between
+  Split Type Options
+  Description
+  Receipt Upload
+end note
+
+:User fills form;
+:User selects split type;
+
+if (Split Type?) then (Equal)
+  >Calculate equal split;
+  :Display split amounts;
+elseif (Custom) then (Custom)
+  :Show custom amount inputs;
+  :User enters custom amounts;
+  >Validate total equals expense amount;
+elseif (Percentage) then (Percentage)
+  :Show percentage inputs;
+  :User enters percentages;
+  >Validate percentages total 100%;
+endif
+
+:User submits expense;
+>Save to database;
+:Refresh expense list;
+:Show success message;
+
+:Balance Tab;
+note right
+  Balance Overview
+  Individual Balances
+  Settlement Options
+end note
+
+:User views balances;
+
+== Settlement Phase ==
+
+:Balance Overview;
+note right
+  Group Balance
+  Total Expenses
+  Total Paid
+  Net Balance
+end note
+
+:Individual Balances;
+note right
+  Member 1: Paid/Owed/Balance
+  Member 2: Paid/Owed/Balance
+  Member 3: Paid/Owed/Balance
+end note
+
+:Settlement Options;
+note right
+  Suggested Settlements
+  Create Settlement
+  Mark as Settled
+  Export Report
+end note
+
+:User clicks Settle Up;
+>Process settlement;
+:Update balances;
+:Show confirmation;
+
+== Error Handling & Loading States ==
+
+:Various operations;
+note right
+  Authentication
+  Data Loading
+  Form Submission
+  File Upload
+end note
+
+if (Error Occurs?) then (Yes)
+  #Show error message
+  ~Show loading state~
+  :Log error;
+  :Offer retry option;
+else (No)
+  >Show success state;
+  :Update UI;
+endif
+
+== Responsive Design ==
+
+:User accesses app;
+note right
+  Mobile, Tablet, Desktop
+  Different screen sizes
+  Interaction methods
+end note
+
+if (Device Type?) then (Mobile)
+  :Show mobile-optimized UI;
+  :Enable touch interactions;
+  :Optimize for small screens;
+elseif (Tablet) then (Tablet)
+  :Show tablet-optimized UI;
+  :Enable split views;
+  :Optimize for medium screens;
+else (Desktop)
+  :Show desktop-optimized UI;
+  :Enable mouse interactions;
+  :Optimize for large screens;
+endif
+
+stop
+
+@enduml
