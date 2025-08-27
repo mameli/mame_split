@@ -5,55 +5,61 @@ import { authHelpers } from '@/lib/supabase';
 // DELETE /api/groups/[id]/members/[userId] - Remove a member from a group
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string; userId: string }> }
+  { params }: { params: { id: string; userId: string } }
 ) {
   try {
-    const { id, userId } = await params;
+    const groupId = params.id;
+    const userId = params.userId;
 
     // Get current user
-    const currentUser = await authHelpers.getCurrentUser();
-    if (!currentUser) {
+    const user = await authHelpers.getCurrentUser();
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Check if user is the creator of the group
-    const { data: group } = await supabase
+    const { data: group, error: groupError } = await supabase
       .from('groups')
       .select('creator_id')
-      .eq('id', id)
+      .eq('id', groupId)
       .single();
 
-    if (!group) {
-      return NextResponse.json({ error: 'Group not found' }, { status: 404 });
+    if (groupError || !group || group.creator_id !== user.id) {
+      return NextResponse.json({ error: 'Only group creators can remove members' }, { status: 403 });
     }
 
-    if (group.creator_id !== currentUser.id) {
-      return NextResponse.json({ error: 'Only group creator can remove members' }, { status: 403 });
+    // Check if the member exists in the group
+    const { data: member, error: memberError } = await supabase
+      .from('group_members')
+      .select('id')
+      .eq('group_id', groupId)
+      .eq('user_id', userId)
+      .single();
+
+    if (memberError || !member) {
+      return NextResponse.json({ error: 'Member not found in group' }, { status: 404 });
     }
 
     // Don't allow removing the creator
     if (userId === group.creator_id) {
-      return NextResponse.json({ error: 'Cannot remove group creator' }, { status: 400 });
+      return NextResponse.json({ error: 'Cannot remove the group creator' }, { status: 400 });
     }
 
     // Remove the member
     const { error } = await supabase
       .from('group_members')
       .delete()
-      .eq('group_id', id)
-      .eq('user_id', userId);
+      .eq('id', member.id);
 
     if (error) {
       throw new Error(error.message);
     }
 
-    return NextResponse.json({ message: 'Member removed successfully' });
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error removing member:', error);
     return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : 'Failed to remove member',
-      },
+      { error: error instanceof Error ? error.message : 'Failed to remove member' },
       { status: 500 }
     );
   }

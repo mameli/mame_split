@@ -78,6 +78,8 @@ export const useAuthStore = create<AuthState>()(
           user: state.user,
           isAuthenticated: state.isAuthenticated,
         }),
+        // Only persist on client side
+        skipHydration: true,
       }
     )
   )

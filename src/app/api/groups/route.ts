@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { validateGroup } from '@/models';
 import { authHelpers } from '@/lib/supabase';
+import { getUserGroups } from '@/lib/group-isolation';
 
 // GET /api/groups - Fetch all groups for the current user
 export async function GET() {
@@ -12,32 +13,10 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Fetch groups where the user is a member or creator
-    const { data: groups, error } = await supabase
-      .from('groups')
-      .select(
-        `
-        *,
-        creator:users(name, email),
-        members:group_members(count)
-      `
-      )
-      .or(`creator_id.eq.${user.id},group_members.user_id.eq.${user.id}`)
-      .order('created_at', { ascending: false });
+    // Use the getUserGroups utility function for better isolation
+    const groups = await getUserGroups(user.id);
 
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    // Transform the data to include member count
-    const formattedGroups = groups.map(group => ({
-      ...group,
-      member_count: group.members?.[0]?.count || 0,
-      creator: group.creator,
-      members: group.members,
-    }));
-
-    return NextResponse.json(formattedGroups);
+    return NextResponse.json(groups);
   } catch (error) {
     console.error('Error fetching groups:', error);
     return NextResponse.json({ error: 'Failed to fetch groups' }, { status: 500 });

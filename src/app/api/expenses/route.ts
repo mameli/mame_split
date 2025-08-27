@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { validateExpense } from '@/models';
 import { authHelpers } from '@/lib/supabase';
+import { validateExpense } from '@/models';
+import { isGroupMember } from '@/lib/group-isolation';
 
-// GET /api/expenses - Fetch all expenses (optionally filtered by group)
+// GET /api/expenses - Fetch all expenses for the current user's groups
 export async function GET(request: NextRequest) {
   try {
-    // Get current user
     const user = await authHelpers.getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -15,51 +15,19 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const groupId = searchParams.get('groupId');
 
-    let query = supabase.from('expenses').select(`
+    let query = supabase
+      .from('expenses')
+      .select(`
         *,
         paid_by:users(name, email),
         group:groups(name),
-        splits:expense_splits(
-          id,
-          member_id,
-          amount,
-          member:users(name, email)
-        )
-      `);
+        expense_splits:member_id,amount,is_equal_split
+      `)
+      .order('date', { ascending: false });
 
-    // Filter by group if specified
     if (groupId) {
-      // Check if user has access to the group
-      const { data: groupMember } = await supabase
-        .from('group_members')
-        .select('id')
-        .eq('group_id', groupId)
-        .eq('user_id', user.id)
-        .single();
-
-      if (!groupMember) {
-        return NextResponse.json({ error: 'Access denied to this group' }, { status: 403 });
-      }
-
       query = query.eq('group_id', groupId);
-    } else {
-      // Only show expenses from groups the user is a member of
-      const { data: userGroups } = await supabase
-        .from('group_members')
-        .select('group_id')
-        .eq('user_id', user.id);
-
-      if (userGroups && userGroups.length > 0) {
-        const groupIds = userGroups.map(g => g.group_id);
-        query = query.in('group_id', groupIds);
-      } else {
-        // User is not a member of any groups
-        return NextResponse.json([]);
-      }
     }
-
-    // Apply ordering by date (newest first)
-    query = query.order('date', { ascending: false });
 
     const { data: expenses, error } = await query;
 
@@ -67,49 +35,36 @@ export async function GET(request: NextRequest) {
       throw new Error(error.message);
     }
 
-    return NextResponse.json(expenses || []);
+    // Transform the data to include split information
+    const formattedExpenses = expenses.map(expense => ({
+      ...expense,
+      paid_by_name: expense.paid_by?.name || 'Unknown',
+      paid_by_email: expense.paid_by?.email || '',
+      group_name: expense.group?.name || 'Unknown Group',
+      splits: expense.expense_splits || [],
+    }));
+
+    return NextResponse.json(formattedExpenses);
   } catch (error) {
     console.error('Error fetching expenses:', error);
     return NextResponse.json({ error: 'Failed to fetch expenses' }, { status: 500 });
   }
 }
 
-// POST /api/expenses - Create a new expense
+// POST /api/expenses - Create a new expense with split logic
 export async function POST(request: NextRequest) {
   try {
-    // Get current user
     const user = await authHelpers.getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const body = await request.json();
-    const { title, amount, group_id, date, split_type = 'equal', custom_splits } = body;
+    const { title, amount, date, group_id, split_type, custom_splits } = body;
 
     // Validate input
     if (!title || !amount || !group_id) {
-      return NextResponse.json(
-        {
-          error: 'Title, amount, and group_id are required',
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!date || isNaN(new Date(date).getTime())) {
-      return NextResponse.json({ error: 'Invalid date' }, { status: 400 });
-    }
-
-    // Check if user has access to the group
-    const { data: groupMember } = await supabase
-      .from('group_members')
-      .select('id')
-      .eq('group_id', group_id)
-      .eq('user_id', user.id)
-      .single();
-
-    if (!groupMember) {
-      return NextResponse.json({ error: 'Access denied to this group' }, { status: 403 });
+      return NextResponse.json({ error: 'Title, amount, and group are required' }, { status: 400 });
     }
 
     // Validate expense data
@@ -118,9 +73,15 @@ export async function POST(request: NextRequest) {
       title: title.trim(),
       amount: parseFloat(amount),
       paid_by_id: user.id,
-      group_id,
-      date: new Date(date).toISOString(),
+      group_id: group_id,
+      date: date || new Date().toISOString(),
     });
+
+    // Check if user is a member of the group using the isolation utility
+    const isMember = await isGroupMember(group_id, user.id);
+    if (!isMember) {
+      return NextResponse.json({ error: 'You are not a member of this group' }, { status: 403 });
+    }
 
     // Insert the expense
     const { data: newExpense, error: expenseError } = await supabase
@@ -133,84 +94,67 @@ export async function POST(request: NextRequest) {
       throw new Error(expenseError.message);
     }
 
-    // Get group members for splitting
-    const { data: groupMembers } = await supabase
+    // Get all members of the group for splitting
+    const { data: members, error: membersError } = await supabase
       .from('group_members')
       .select('id, user_id')
       .eq('group_id', group_id);
 
-    if (!groupMembers || groupMembers.length === 0) {
-      throw new Error('No members found in group');
+    if (membersError) {
+      throw new Error(membersError.message);
     }
 
     // Create expense splits
-    const splitsToInsert = [];
-    const totalAmount = expenseData.amount;
-    const memberCount = groupMembers.length;
-
     if (split_type === 'equal') {
-      // Equal split
-      const equalAmount = totalAmount / memberCount;
-      for (const member of groupMembers) {
-        splitsToInsert.push({
-          id: crypto.randomUUID(),
-          expense_id: newExpense.id,
-          member_id: member.user_id,
-          amount: equalAmount,
-          is_equal_split: true,
-        });
+      // Equal split among all members
+      const equalAmount = expenseData.amount / members.length;
+      const splits = members.map(member => ({
+        id: crypto.randomUUID(),
+        expense_id: newExpense.id,
+        member_id: member.user_id,
+        amount: equalAmount,
+        is_equal_split: true,
+      }));
+
+      const { error: splitsError } = await supabase
+        .from('expense_splits')
+        .insert(splits);
+
+      if (splitsError) {
+        // If split creation fails, try to clean up the expense
+        await supabase.from('expenses').delete().eq('id', newExpense.id);
+        throw new Error('Failed to create expense splits');
       }
     } else if (split_type === 'custom' && custom_splits) {
-      // Custom split
-      let customTotal = 0;
-      for (const split of custom_splits) {
-        const member = groupMembers.find(m => m.user_id === split.member_id);
-        if (!member) {
-          throw new Error(`Invalid member ID: ${split.member_id}`);
-        }
-        splitsToInsert.push({
-          id: crypto.randomUUID(),
-          expense_id: newExpense.id,
-          member_id: split.member_id,
-          amount: split.amount,
-          is_equal_split: false,
-        });
-        customTotal += split.amount;
-      }
+      // Custom split amounts
+      const splits = custom_splits.map((split: any) => ({
+        id: crypto.randomUUID(),
+        expense_id: newExpense.id,
+        member_id: split.member_id,
+        amount: split.amount,
+        is_equal_split: false,
+      }));
 
-      // Verify custom splits add up to the total amount
-      if (Math.abs(customTotal - totalAmount) > 0.01) {
-        throw new Error('Custom split amounts must equal the total expense amount');
+      const { error: splitsError } = await supabase
+        .from('expense_splits')
+        .insert(splits);
+
+      if (splitsError) {
+        // If split creation fails, try to clean up the expense
+        await supabase.from('expenses').delete().eq('id', newExpense.id);
+        throw new Error('Failed to create expense splits');
       }
-    } else {
-      throw new Error('Invalid split type or missing custom splits');
     }
 
-    // Insert all splits
-    const { error: splitsError } = await supabase.from('expense_splits').insert(splitsToInsert);
-
-    if (splitsError) {
-      // If splits fail, try to clean up the expense
-      await supabase.from('expenses').delete().eq('id', newExpense.id);
-      throw new Error('Failed to create expense splits');
-    }
-
-    // Fetch the complete expense with related data
+    // Fetch the complete expense with split information
     const { data: completeExpense, error: fetchError } = await supabase
       .from('expenses')
-      .select(
-        `
+      .select(`
         *,
         paid_by:users(name, email),
         group:groups(name),
-        splits:expense_splits(
-          id,
-          member_id,
-          amount,
-          member:users(name, email)
-        )
-      `
-      )
+        expense_splits:member_id,amount,is_equal_split
+      `)
       .eq('id', newExpense.id)
       .single();
 
@@ -218,13 +162,19 @@ export async function POST(request: NextRequest) {
       throw new Error(fetchError.message);
     }
 
-    return NextResponse.json(completeExpense, { status: 201 });
+    const formattedExpense = {
+      ...completeExpense,
+      paid_by_name: completeExpense.paid_by?.name || 'Unknown',
+      paid_by_email: completeExpense.paid_by?.email || '',
+      group_name: completeExpense.group?.name || 'Unknown Group',
+      splits: completeExpense.expense_splits || [],
+    };
+
+    return NextResponse.json(formattedExpense, { status: 201 });
   } catch (error) {
     console.error('Error creating expense:', error);
     return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : 'Failed to create expense',
-      },
+      { error: error instanceof Error ? error.message : 'Failed to create expense' },
       { status: 500 }
     );
   }

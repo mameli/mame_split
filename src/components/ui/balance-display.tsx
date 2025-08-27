@@ -1,73 +1,168 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './card';
-import { Balance } from '@/types';
+import { Badge } from './badge';
+import { formatCurrency } from '@/models';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
-interface BalanceDisplayProps {
-  balances: Balance[];
-  groupName?: string;
+interface Balance {
+  user_id: string;
+  amount: number;
 }
 
-export function BalanceDisplay({ balances, groupName }: BalanceDisplayProps) {
-  const totalBalance = balances.reduce((sum, balance) => sum + balance.amount, 0);
+interface GroupBalance {
+  group_id: string;
+  balances: Balance[];
+  totalBalance: number;
+}
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'EUR',
-    }).format(amount);
-  };
+interface BalanceDisplayProps {
+  groupBalance: GroupBalance;
+  currentUser?: string;
+}
 
-  const getBalanceStatus = (amount: number) => {
-    if (amount === 0) return { text: 'Settled', className: 'text-muted-foreground' };
-    if (amount > 0) return { text: `Owes ${formatCurrency(amount)}`, className: 'text-orange-600' };
-    return { text: `Is owed ${formatCurrency(Math.abs(amount))}`, className: 'text-green-600' };
+function getBalanceStatus(amount: number) {
+  if (amount === 0) {
+    return {
+      text: 'Settled',
+      className: 'text-muted-foreground',
+      icon: Minus,
+      type: 'settled' as const,
+    };
+  }
+  if (amount > 0) {
+    return {
+      text: `Owes ${formatCurrency(amount)}`,
+      className: 'text-orange-600',
+      icon: TrendingUp,
+      type: 'owes' as const,
+    };
+  }
+  return {
+    text: `Is owed ${formatCurrency(Math.abs(amount))}`,
+    className: 'text-green-600',
+    icon: TrendingDown,
+    type: 'owed' as const,
   };
+}
+
+export function BalanceDisplay({ groupBalance, currentUser }: BalanceDisplayProps) {
+  const { balances, totalBalance } = groupBalance;
+
+  const sortedBalances = [...balances].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
 
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg">
-          {groupName ? `Balances - ${groupName}` : 'Balances'}
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span>Group Balance</span>
+          <Badge variant={totalBalance === 0 ? 'default' : 'secondary'}>
+            {totalBalance === 0 ? 'Balanced' : 'Unbalanced'}
+          </Badge>
         </CardTitle>
-        <CardDescription>Track who owes what and to whom</CardDescription>
+        <CardDescription>
+          Current financial status of all group members
+        </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {/* Total Balance */}
-        <div className="border-t pt-3">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">Total Group Balance:</span>
-            <span
-              className={`font-bold ${totalBalance === 0 ? 'text-muted-foreground' : totalBalance > 0 ? 'text-orange-600' : 'text-green-600'}`}
-            >
-              {formatCurrency(totalBalance)}
-            </span>
-          </div>
-        </div>
-
-        {/* Individual Balances */}
-        <div className="space-y-2">
-          {balances.map(balance => {
+      <CardContent>
+        <div className="space-y-4">
+          {sortedBalances.map((balance) => {
             const status = getBalanceStatus(balance.amount);
+            const Icon = status.icon;
+            const isCurrentUser = currentUser === balance.user_id;
+            
             return (
               <div
                 key={balance.user_id}
-                className="bg-muted/50 flex items-center justify-between rounded-lg p-2"
+                className={`flex items-center justify-between p-3 rounded-lg border ${
+                  isCurrentUser ? 'bg-primary/5 border-primary/20' : 'bg-muted/30'
+                }`}
               >
-                <span className="font-medium">User {balance.user_id.slice(0, 8)}...</span>
-                <span className={`font-medium ${status.className}`}>{status.text}</span>
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-full ${
+                    status.type === 'settled' ? 'bg-muted' :
+                    status.type === 'owes' ? 'bg-orange-100 text-orange-600' :
+                    'bg-green-100 text-green-600'
+                  }`}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="font-medium">
+                      Member {balance.user_id.slice(-4)}
+                      {isCurrentUser && (
+                        <span className="ml-2 text-xs bg-primary text-primary-foreground px-2 py-1 rounded-full">
+                          You
+                        </span>
+                      )}
+                    </p>
+                    <p className={`text-sm ${status.className}`}>
+                      {status.text}
+                    </p>
+                  </div>
+                </div>
+                <div className={`text-right font-medium ${status.className}`}>
+                  {formatCurrency(Math.abs(balance.amount))}
+                </div>
               </div>
             );
           })}
+          
+          {balances.length === 0 && (
+            <div className="text-center py-8 text-muted-foreground">
+              <p>No balance information available</p>
+              <p className="text-sm mt-1">Add expenses to see balance calculations</p>
+            </div>
+          )}
         </div>
-
-        {/* Empty State */}
-        {balances.length === 0 && (
-          <div className="text-muted-foreground py-6 text-center">
-            No expenses recorded yet. Add expenses to see balances.
+        
+        <div className="mt-6 pt-4 border-t">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Total Balance:</span>
+            <span className={`font-medium ${totalBalance === 0 ? 'text-muted-foreground' : 'text-destructive'}`}>
+              {totalBalance === 0 ? 'Balanced' : formatCurrency(totalBalance)}
+            </span>
           </div>
-        )}
+        </div>
       </CardContent>
     </Card>
+  );
+}
+
+// Summary balance component for quick overview
+interface BalanceSummaryProps {
+  balances: Balance[];
+  currentUser?: string;
+}
+
+export function BalanceSummary({ balances, currentUser }: BalanceSummaryProps) {
+  const userBalance = balances.find(b => b.user_id === currentUser);
+  const status = userBalance ? getBalanceStatus(userBalance.amount) : null;
+
+  if (!status) {
+    return (
+      <div className="text-center py-4 text-muted-foreground">
+        No balance information
+      </div>
+    );
+  }
+
+  const Icon = status.icon;
+
+  return (
+    <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-lg">
+      <div className={`p-2 rounded-full ${
+        status.type === 'settled' ? 'bg-muted' :
+        status.type === 'owes' ? 'bg-orange-100 text-orange-600' :
+        'bg-green-100 text-green-600'
+      }`}>
+        <Icon className="h-5 w-5" />
+      </div>
+      <div className="flex-1">
+        <p className="font-medium">Your Balance</p>
+        <p className={`text-lg font-semibold ${status.className}`}>
+          {status.text}
+        </p>
+      </div>
+    </div>
   );
 }

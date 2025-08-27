@@ -5,6 +5,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useGroupStore, useExpenseStore } from '@/stores';
+import { BalanceDisplay, BalanceSummary } from '@/components/ui/balance-display';
+import ExpenseSplitDialog from '@/components/expenses/ExpenseSplitDialog';
+import ExpensesList from '@/components/expenses/ExpensesList';
+import MembersManagement from '@/components/groups/MembersManagement';
 import { ArrowLeft, Users, Plus, Euro } from 'lucide-react';
 
 export default function GroupDetailPage() {
@@ -17,6 +21,7 @@ export default function GroupDetailPage() {
   
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isCreateExpenseOpen, setIsCreateExpenseOpen] = useState(false);
 
   // Fetch group details
   const fetchGroup = useCallback(async () => {
@@ -60,8 +65,38 @@ export default function GroupDetailPage() {
   };
 
   const handleAddExpense = () => {
-    // Navigate to add expense form (will be implemented later)
-    router.push(`/groups/${groupId}/expenses/new`);
+    setIsCreateExpenseOpen(true);
+  };
+
+  const handleEditExpense = (expenseId: string) => {
+    // TODO: Implement edit expense functionality
+    console.log('Edit expense:', expenseId);
+  };
+
+  const handleDeleteExpense = (expenseId: string) => {
+    // TODO: Implement delete expense functionality
+    console.log('Delete expense:', expenseId);
+  };
+
+  const handleCreateExpense = async (data: any) => {
+    try {
+      const response = await fetch('/api/expenses', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create expense');
+      }
+
+      const newExpense = await response.json();
+      setExpenses([...expenses, newExpense]);
+    } catch (error) {
+      console.error('Error creating expense:', error);
+    }
   };
 
   if (loading) {
@@ -104,7 +139,18 @@ export default function GroupDetailPage() {
   }
 
   const groupExpenses = expenses.filter(expense => expense.group_id === groupId);
-  const totalExpenses = groupExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+
+  // Calculate balances (simplified for now)
+  const balances = groupExpenses.map(expense => ({
+    user_id: expense.paid_by_id,
+    amount: expense.amount / 2, // Simplified: assume 2 people
+  }));
+
+  const groupBalance = {
+    group_id: groupId,
+    balances,
+    totalBalance: balances.reduce((sum, balance) => sum + balance.amount, 0),
+  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -122,97 +168,38 @@ export default function GroupDetailPage() {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3 mb-8">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>
-            <Euro className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">€{totalExpenses.toFixed(2)}</div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <ExpensesList
+            groupId={groupId}
+            onCreateExpense={handleAddExpense}
+            onEditExpense={handleEditExpense}
+            onDeleteExpense={handleDeleteExpense}
+          />
+        </div>
         
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Members</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">-</div>
-            <p className="text-xs text-muted-foreground">Will be implemented</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Expenses</CardTitle>
-            <Euro className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{groupExpenses.length}</div>
-          </CardContent>
-        </Card>
+        <div className="lg:col-span-1 space-y-6">
+          <BalanceSummary
+            balances={balances}
+            currentUser="user-1" // TODO: Get from auth
+          />
+          
+          <BalanceDisplay
+            groupBalance={groupBalance}
+            currentUser="user-1" // TODO: Get from auth
+          />
+          
+          <MembersManagement groupId={groupId} />
+        </div>
       </div>
-
-      {/* Actions */}
-      <div className="flex gap-4 mb-8">
-        <Button onClick={handleAddExpense} className="flex items-center gap-2">
-          <Plus className="h-4 w-4" />
-          Add Expense
-        </Button>
-        <Button variant="outline" className="flex items-center gap-2">
-          <Users className="h-4 w-4" />
-          Manage Members
-        </Button>
-      </div>
-
-      {/* Recent Expenses */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Expenses</CardTitle>
-          <CardDescription>
-            Latest expenses in this group
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {groupExpenses.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground mb-4">No expenses yet</p>
-              <Button onClick={handleAddExpense}>
-                Add your first expense
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {groupExpenses.slice(0, 5).map((expense) => (
-                <div key={expense.id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div>
-                    <h4 className="font-medium">{expense.title}</h4>
-                    <p className="text-sm text-muted-foreground">
-                      {new Date(expense.date).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold">€{expense.amount.toFixed(2)}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Paid by {expense.paid_by_id}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              {groupExpenses.length > 5 && (
-                <div className="text-center pt-4 border-t">
-                  <Button variant="outline" size="sm">
-                    View all {groupExpenses.length} expenses
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      
+      <ExpenseSplitDialog
+        open={isCreateExpenseOpen}
+        onOpenChange={setIsCreateExpenseOpen}
+        groupId={groupId}
+        members={[]} // TODO: Fetch members from API
+        onSubmit={handleCreateExpense}
+      />
     </div>
   );
 }

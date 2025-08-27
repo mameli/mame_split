@@ -2,13 +2,15 @@
 
 import { Button } from './button';
 import { Home, Users, Calculator, Settings } from 'lucide-react';
+import { UserProfile } from '@/components/auth/UserProfile';
 
 interface NavigationProps {
   currentPath?: string;
   onNavigate?: (path: string) => void;
+  onSettingsClick?: () => void;
 }
 
-export function Navigation({ currentPath = '/', onNavigate }: NavigationProps) {
+export function Navigation({ currentPath = '/', onNavigate, onSettingsClick }: NavigationProps) {
   const navItems = [
     {
       path: '/',
@@ -28,19 +30,13 @@ export function Navigation({ currentPath = '/', onNavigate }: NavigationProps) {
       icon: Calculator,
       description: 'Track and split expenses',
     },
-    {
-      path: '/settings',
-      label: 'Settings',
-      icon: Settings,
-      description: 'App configuration',
-    },
   ];
 
   return (
     <nav className="bg-background border-b">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 justify-between">
-          <div className="flex">
+        <div className="flex h-16 justify-between items-center">
+          <div className="flex items-center">
             <div className="flex flex-shrink-0 items-center">
               <h1 className="text-xl font-bold">Mame Split</h1>
             </div>
@@ -63,6 +59,20 @@ export function Navigation({ currentPath = '/', onNavigate }: NavigationProps) {
               })}
             </div>
           </div>
+          
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onNavigate?.('/settings')}
+              className="hidden sm:flex items-center gap-2"
+            >
+              <Settings className="h-4 w-4" />
+              Settings
+            </Button>
+            
+            <UserProfile onSettingsClick={onSettingsClick} />
+          </div>
         </div>
       </div>
     </nav>
@@ -75,6 +85,7 @@ interface MobileNavigationProps {
   onNavigate?: (path: string) => void;
   isOpen?: boolean;
   onClose?: () => void;
+  onSettingsClick?: () => void;
 }
 
 export function MobileNavigation({
@@ -98,11 +109,6 @@ export function MobileNavigation({
       path: '/expenses',
       label: 'Expenses',
       icon: Calculator,
-    },
-    {
-      path: '/settings',
-      label: 'Settings',
-      icon: Settings,
     },
   ];
 
@@ -138,6 +144,20 @@ export function MobileNavigation({
                 </Button>
               );
             })}
+            
+            <div className="pt-4 border-t">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  onNavigate?.('/settings');
+                  onClose?.();
+                }}
+                className="w-full justify-start gap-2"
+              >
+                <Settings className="h-4 w-4" />
+                Settings
+              </Button>
+            </div>
           </nav>
         </div>
       </div>
