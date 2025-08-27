@@ -135,20 +135,6 @@ export const settlements = pgTable('settlements', {
 })
 ```
 
-### Notifications Table
-Stores user notifications (future enhancement).
-
-```typescript
-export const notifications = pgTable('notifications', {
-  id: text('id').primaryKey().$defaultFn(() => createId()),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  title: text('title').notNull(),
-  message: text('message').notNull(),
-  type: text('type').notNull(), // 'expense', 'payment', 'group_invite', etc.
-  read: boolean('read').default(false).notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-})
-```
 
 ## 🔗 Database Relationships
 
@@ -165,7 +151,6 @@ erDiagram
     GROUP_MEMBERS ||--o{ SETTLEMENTS : sends
     GROUP_MEMBERS ||--o{ SETTLEMENTS : receives
     GROUPS ||--o{ SETTLEMENTS : contains
-    USERS ||--o{ NOTIFICATIONS : receives
 
     USERS {
         text id PK
@@ -231,16 +216,6 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
-
-    NOTIFICATIONS {
-        text id PK
-        text user_id FK
-        text title
-        text message
-        text type
-        boolean read
-        timestamp created_at
-    }
 ```
 
 ### Foreign Key Relationships
@@ -251,7 +226,7 @@ groups.creatorId -> users.id
 // GroupMembers -> Groups
 groupMembers.groupId -> groups.id
 
-// GroupMembers -> Users  
+// GroupMembers -> Users
 groupMembers.userId -> users.id
 
 // Expenses -> Groups
@@ -274,9 +249,6 @@ settlements.fromUserId -> groupMembers.id
 
 // Settlements -> GroupMembers (to user)
 settlements.toUserId -> groupMembers.id
-
-// Notifications -> Users
-notifications.userId -> users.id
 ```
 
 ## 📝 Database Indexes
@@ -309,11 +281,6 @@ CREATE INDEX idx_settlements_from_user_id ON settlements(from_user_id);
 CREATE INDEX idx_settlements_to_user_id ON settlements(to_user_id);
 CREATE INDEX idx_settlements_status ON settlements(status);
 CREATE INDEX idx_settlements_group_users ON settlements(group_id, from_user_id, to_user_id);
-
--- Notifications table indexes
-CREATE INDEX idx_notifications_user_id ON notifications(user_id);
-CREATE INDEX idx_notifications_user_read ON notifications(user_id, read);
-CREATE INDEX idx_notifications_created_at ON notifications(created_at DESC);
 ```
 
 ### Full-Text Search Indexes
@@ -511,15 +478,13 @@ CREATE POLICY "Users can create expenses in their groups" ON expenses
 CREATE POLICY "Users can view expense splits" ON expense_splits
   FOR SELECT USING (
     EXISTS (
-      SELECT 1 FROM group_members 
+      SELECT 1 FROM group_members
       JOIN expenses ON expenses.id = expense_splits.expense_id
-      WHERE group_members.group_id = expenses.group_id 
+      WHERE group_members.group_id = expenses.group_id
       AND group_members.user_id = auth.uid()
     )
   );
 ```
-
-### Supabase Auth Integration
 ```typescript
 // lib/auth.ts
 import { createServerClient } from '@supabase/ssr'
@@ -682,70 +647,6 @@ export async function findGroupsByUserId(userId: string) {
     .groupBy(schema.groups.id)
     .orderBy(desc(schema.groups.createdAt))
 }
-```
-
-### Supabase Real-time Integration
-```typescript
-// lib/realtime.ts
-import { createClient } from '@supabase/supabase-js'
-import { RealtimeChannel } from '@supabase/supabase-js'
-
-export class RealtimeService {
-  private supabase: ReturnType<typeof createClient>
-  private channels: Map<string, RealtimeChannel> = new Map()
-
-  constructor() {
-    this.supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    )
-  }
-
-  subscribeToGroup(groupId: string, callback: (payload: any) => void) {
-    const channel = this.supabase
-      .channel(`group-${groupId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'expenses',
-          filter: `group_id=eq.${groupId}`,
-        },
-        callback
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'expense_splits',
-          filter: `expense_id=in.(${this.getExpenseIdsForGroup(groupId)})`,
-        },
-        callback
-      )
-      .subscribe()
-
-    this.channels.set(groupId, channel)
-    return channel
-  }
-
-  unsubscribeFromGroup(groupId: string) {
-    const channel = this.channels.get(groupId)
-    if (channel) {
-      this.supabase.removeChannel(channel)
-      this.channels.delete(groupId)
-    }
-  }
-
-  private getExpenseIdsForGroup(groupId: string): string {
-    // This would typically be implemented with a subquery
-    // For now, return a placeholder
-    return '(SELECT id FROM expenses WHERE group_id = $1)'
-  }
-}
-
-export const realtimeService = new RealtimeService()
 ```
 
 ---

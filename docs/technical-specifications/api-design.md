@@ -746,39 +746,6 @@ Generate balance report for a group.
 }
 ```
 
-## 🔄 Real-time Updates
-
-### WebSocket Events
-The application supports real-time updates via Supabase subscriptions:
-
-#### Group Updates
-```javascript
-// Listen for group changes
-supabase
-  .channel('group-changes')
-  .on('postgres_changes', 
-    { event: '*', schema: 'public', table: 'groups' }, 
-    (payload) => {
-      console.log('Group changed:', payload)
-    }
-  )
-  .subscribe()
-```
-
-#### Expense Updates
-```javascript
-// Listen for expense changes
-supabase
-  .channel('expense-changes')
-  .on('postgres_changes', 
-    { event: '*', schema: 'public', table: 'expenses' }, 
-    (payload) => {
-      console.log('Expense changed:', payload)
-    }
-  )
-  .subscribe()
-```
-
 ## 📝 Rate Limiting
 
 ### API Rate Limits
