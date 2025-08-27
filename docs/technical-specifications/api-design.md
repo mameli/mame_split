@@ -1,6 +1,6 @@
 # API Design - Mame Split Application
 
-This document outlines the RESTful API design for the Mame Split expense tracking application, including endpoints, request/response formats, authentication, and error handling.
+This document outlines the simplified RESTful API design for the Mame Split expense tracking application, including endpoints, request/response formats, authentication, and error handling.
 
 ## 📋 API Overview
 
@@ -13,6 +13,7 @@ All API endpoints (except auth endpoints) require authentication via Bearer toke
 ```
 Authorization: Bearer <supabase_jwt_token>
 ```
+**Note**: Authentication is for session isolation only. Group members don't need to be authenticated users.
 
 ### Response Format
 All API responses follow this standard format:
@@ -40,10 +41,16 @@ All API responses follow this standard format:
 }
 ```
 
-## 🔐 Authentication Endpoints
+### Simplified API Principles
+- **Essential Endpoints Only**: 10 core endpoints instead of 15+
+- **User Isolation**: JWT tokens ensure users see only their own data
+- **Non-Authenticated Members**: Group members can be added with name/email only
+- **No Advanced Features**: No settlements, complex reports, or export functionality
+
+## 🔐 Authentication Endpoints (Simplified)
 
 ### POST /auth/login
-Authenticate user and return JWT token.
+Authenticate user and return JWT token for session isolation.
 
 **Request Body:**
 ```json
@@ -71,7 +78,7 @@ Authenticate user and return JWT token.
 ```
 
 ### POST /auth/register
-Register a new user account.
+Register a new user account for session isolation.
 
 **Request Body:**
 ```json
