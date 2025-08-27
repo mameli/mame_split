@@ -3,9 +3,9 @@ import { supabase } from '@/lib/supabase';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/groups/[id] - Fetch a specific group
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();
@@ -56,9 +56,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 }
 
 // PUT /api/groups/[id] - Update a group
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();
@@ -140,9 +140,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 }
 
 // DELETE /api/groups/[id] - Delete a group
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();

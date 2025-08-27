@@ -3,9 +3,9 @@ import { supabase } from '@/lib/supabase';
 import { authHelpers } from '@/lib/supabase';
 
 // PUT /api/expenses/[id]/splits - Update expense splits (for custom splits)
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();

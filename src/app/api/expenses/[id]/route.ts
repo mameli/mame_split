@@ -3,9 +3,9 @@ import { supabase } from '@/lib/supabase';
 import { authHelpers } from '@/lib/supabase';
 
 // GET /api/expenses/[id] - Fetch a specific expense
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();
@@ -59,9 +59,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 }
 
 // PUT /api/expenses/[id] - Update an expense
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();
@@ -171,9 +171,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 }
 
 // DELETE /api/expenses/[id] - Delete an expense
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Get current user
     const user = await authHelpers.getCurrentUser();
