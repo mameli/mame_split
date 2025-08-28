@@ -1,5 +1,8 @@
 # Mame Split - Expense Tracker
 
+> [!WARNING]  
+> 🤖⚠️💩 AI Slop from Vibe Coding 🌀🙃🔥
+
 Mame Split is a simple application for tracking shared expenses with friends and groups.
 
 ## Getting Started
